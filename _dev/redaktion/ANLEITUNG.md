@@ -68,7 +68,7 @@ In `_dev/redaktion/geparkt-umlaute.js` liegen geprüfte Fakten, deren Satz nicht
 3. Den ganzen Eintrag mit seiner ID in `fakten.js` ganz unten anhängen und in der geparkten Datei löschen.
 4. Im Ordner `_dev`: `npm test`.
 
-Seit dem 6. November 2026 reicht der Vorrat genau bis 31. Dezember 2026 (#72). Für 2027 braucht es neue oder umformulierte Fakten: Ab etwa 17. Dezember meldet der wöchentliche Lauf, dass weniger als 14 Tage übrig sind.
+Seit dem 12. Dezember 2026 reicht der Vorrat genau bis 31. Jänner 2027 (#103). Für Februar braucht es neue oder umformulierte Fakten: Ab etwa 18. Jänner meldet der wöchentliche Lauf, dass weniger als 14 Tage übrig sind.
 
 ## Wenn der Vorrat knapp wird
 
