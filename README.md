@@ -21,7 +21,7 @@ Bis November 2026 hieß das Spiel NUMIGMA und lag unter `gr3hab.github.io/numfac
 | `sw.js` | Offline-Hilfe: zuletzt geladene Fassung, wenn keine Verbindung da ist | ja |
 | `fonts/` | Schriften (lokal, keine Anfragen an fremde Server) | ja |
 | `og-de.png`, `og-en.png`, `og-fr.png`, `og-it.png`, `icon*.png`, `manifest.webmanifest` | Vorschaubilder für geteilte Links (je Sprache, gleiches Design), App-Icons, Home-Bildschirm-App. Alle erzeugt mit `_dev/grafik/render.js` | ja |
-| `impressum.html`, `datenschutz.html`, `recht.css` | Impressum und Datenschutz (Deutsch, darunter Englisch, Französisch, Italienisch). Verlinkt in den Einstellungen | ja |
+| `impressum.html`, `datenschutz.html`, `recht.css` | Impressum und Datenschutz (Deutsch, darunter Englisch, Französisch, Italienisch). Verlinkt auf der Startkarte, im Ergebnis und in den Einstellungen, darüber die Links zu Instagram, TikTok und dem Buch auf Amazon (ändern in `index.html` unter `LINKS`) | ja |
 | `CNAME` | Eigene Adresse `ciphro.eu` für GitHub Pages | ja |
 | `_dev/` | Prüfseite, Tests, Redaktionsunterlagen, Nachweise, Code des anonymen Zählers (`_dev/zaehler/`, läuft bei Cloudflare) | **nein** |
 

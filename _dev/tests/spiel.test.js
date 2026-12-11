@@ -1355,12 +1355,20 @@ test('Impressum und Datenschutz: aus den Einstellungen erreichbar, in allen vier
   const DE = [['Impressum', 'impressum.html'], ['Datenschutz', 'datenschutz.html']];
   assert.ok(await page.isVisible('#startCard .legal a[href="impressum.html"]'));
   assert.deepEqual(await legal('#startCard'), DE);
+  // Darüber unsere Kanäle und das Buch: einfache Links in einem neuen Tab, ohne mitgeschickte Herkunft
+  const follow = sel => page.$$eval(sel + ' .follow a', as => as.map(a => [a.textContent, a.getAttribute('href'), a.target, a.rel]));
+  const FOLLOW = [['Instagram', 'https://www.instagram.com/ciphro.eu/'], ['TikTok', 'https://www.tiktok.com/@ciphro.eu'], ['Rätselbuch (Amazon)', 'https://amzn.eu/d/0ij969YA']]
+    .map(x => [...x, '_blank', 'noopener noreferrer']);
+  assert.deepEqual(await follow('#startCard'), FOLLOW);
+  assert.ok(await page.isVisible('#startCard .follow a[href^="https://www.instagram.com/"]'));
   await page.click('#startBtn');
   for (const w of solution(4, 'de', 'easy')) await typeWord(page, w);
   await page.waitForSelector('#result:not([hidden])');
   assert.deepEqual(await legal('#result'), DE);
+  assert.deepEqual(await follow('#result'), FOLLOW);
   await page.click('#settingsBtn');
   assert.deepEqual(await legal('#settingsBody'), DE);
+  assert.deepEqual(await follow('#settingsBody'), FOLLOW);
   await page.click('#settingsBody .legal a[href="impressum.html"]');
   await page.waitForURL(/impressum\.html$/);
   const imp = (await page.textContent('main')).replace(/\s+/g, ' ');
@@ -1375,7 +1383,7 @@ test('Impressum und Datenschutz: aus den Einstellungen erreichbar, in allen vier
   await page.click('main a[href="datenschutz.html"]');
   await page.waitForURL(/datenschutz\.html$/);
   const ds = (await page.textContent('main')).replace(/\s+/g, ' ');
-  for (const t of ['keine Cookies', 'GitHub, Inc.', 'Datenschutzbehörde', 'Websitedaten von ciphro.eu löschen', 'nach dem #-Zeichen', 'Wie lange: bis du sie löschst', 'gemeinsam verantwortlich (Art. 26 DSGVO)', 'Ervin Curic, Reisenbauer-Ring 6/3/12, 2351 Wiener Neudorf', 'Wenn du uns schreibst', 'Cloudflare Email Routing', 'kein Profiling']) assert.ok(ds.includes(t), t);
+  for (const t of ['Links zu Quellen, Instagram, TikTok und Amazon', 'Wir binden nichts davon ein', 'keine Cookies', 'GitHub, Inc.', 'Datenschutzbehörde', 'Websitedaten von ciphro.eu löschen', 'nach dem #-Zeichen', 'Wie lange: bis du sie löschst', 'gemeinsam verantwortlich (Art. 26 DSGVO)', 'Ervin Curic, Reisenbauer-Ring 6/3/12, 2351 Wiener Neudorf', 'Wenn du uns schreibst', 'Cloudflare Email Routing', 'kein Profiling']) assert.ok(ds.includes(t), t);
   assert.equal(await page.locator('#en a[href^="mailto:"]').first().getAttribute('href'), 'mailto:contact@ciphro.eu');
   assert.equal(await page.locator('#fr a[href^="mailto:"]').first().getAttribute('href'), 'mailto:contact@ciphro.eu');
   assert.equal(await page.locator('#it a[href^="mailto:"]').first().getAttribute('href'), 'mailto:contatto@ciphro.eu');
@@ -1390,6 +1398,8 @@ test('Impressum und Datenschutz: aus den Einstellungen erreichbar, in allen vier
   await page.click('#settingsBtn');
   assert.deepEqual(await page.$$eval('#settingsBody .legal a', as => as.map(a => [a.textContent, a.getAttribute('href')])),
     [['Legal notice', 'impressum.html#en'], ['Privacy', 'datenschutz.html#en']]);
+  // Das Buch gibt es nur auf Deutsch: Das steht dabei
+  assert.deepEqual(await page.$eval('#settingsBody .follow a[href*="amzn"]', a => [a.textContent, a.hreflang]), ['Puzzle book (Amazon, German)', 'de']);
   await page.context().close();
   // Kleines Handy, dunkel: nichts ragt seitlich hinaus, Seiten laden ohne Fehler
   for (const f of ['impressum.html', 'datenschutz.html']) {
