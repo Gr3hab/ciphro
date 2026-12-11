@@ -412,8 +412,10 @@ dialog::backdrop{background:var(--scrim)}
 textarea{width:100%;font:inherit;font-size:.95rem;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);color:var(--text);resize:vertical}
 .legend{font-size:.84rem;color:var(--muted)}
 .actions-row{display:flex;flex-wrap:wrap;gap:8px}
-.legal{margin:14px 0 0;text-align:center}
-.legal a{color:var(--muted);display:inline-block;padding:8px 4px}
+.legal,.follow{margin:14px 0 0;text-align:center}
+.legal a,.follow a{color:var(--muted);display:inline-block;padding:8px 4px}
+.follow{line-height:1.2}
+.follow+.legal{margin-top:0}
 
 /* Anleitung: kurz, Details zum Aufklappen */
 .more-list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
@@ -678,6 +680,7 @@ const STR = {
     archive: { title: 'Archiv', intro: 'Alle bisherigen Rätsel zum Nachspielen. Sie zählen für die Statistik, aber nicht für die Serie.', today: 'Heute',
       st: { solved: 'gelöst', revealed: 'aufgelöst', playing: 'angefangen', open: 'offen' }, repeat: r => `Wiederholung von #${r}` },
     legal: { imprint: 'Impressum', privacy: 'Datenschutz', hash: '' },
+    book: 'Rätselbuch (Amazon)',
     settings: { title: 'Einstellungen', theme: 'Design', system: 'System', light: 'Hell', dark: 'Dunkel', themeNote: 'System: hell oder dunkel, je nachdem, wie dein Handy oder Computer eingestellt ist.', language: 'Sprache',
       haptics: 'Haptisches Feedback', hapticsNote: 'Am Handy bei jedem Tastendruck. Auf Android zusätzlich bei richtigen und falschen Wörtern.',
       keys: 'Zahlen auf der Tastatur', keysNote: 'Bei Easy, Hard und Mirror. Wer ein Rätsel ganz ohne sie knackt, bekommt beim Teilen einen ⭐.',
@@ -788,6 +791,7 @@ const STR = {
     archive: { title: 'Archive', intro: 'Every puzzle so far, ready to replay. They count towards your statistics but not your streak.', today: 'Today',
       st: { solved: 'solved', revealed: 'revealed', playing: 'started', open: 'open' }, repeat: r => `Repeat of #${r}` },
     legal: { imprint: 'Legal notice', privacy: 'Privacy', hash: '#en' },
+    book: 'Puzzle book (Amazon, German)',
     settings: { title: 'Settings', theme: 'Theme', system: 'System', light: 'Light', dark: 'Dark', themeNote: 'System: light or dark, matching the setting on your phone or computer.', language: 'Language',
       haptics: 'Haptic feedback', hapticsNote: 'On phones with every key press. On Android also for right and wrong words.',
       keys: 'Numbers on the keyboard', keysNote: 'In Easy, Hard and Mirror. Crack a puzzle entirely without them and you get a ⭐ when you share.',
@@ -898,6 +902,7 @@ const STR = {
     archive: { title: 'Archives', intro: 'Toutes les énigmes passées, à rejouer. Elles comptent pour les statistiques, mais pas pour la série.', today: 'Aujourd’hui',
       st: { solved: 'résolu', revealed: 'dévoilé', playing: 'commencé', open: 'à faire' }, repeat: r => `Reprise du #${r}` },
     legal: { imprint: 'Mentions légales', privacy: 'Confidentialité', hash: '#fr' },
+    book: 'Livre d’énigmes (Amazon, en allemand)',
     settings: { title: 'Réglages', theme: 'Apparence', system: 'Système', light: 'Clair', dark: 'Sombre', themeNote: 'Système : clair ou sombre, selon le réglage de ton téléphone ou de ton ordinateur.', language: 'Langue',
       haptics: 'Retour haptique', hapticsNote: 'Sur téléphone à chaque touche. Sur Android aussi pour les mots justes et faux.',
       keys: 'Chiffres sur le clavier', keysNote: 'En Easy, Hard et Mirror. Une énigme résolue entièrement sans eux est partagée avec ⭐.',
@@ -1009,6 +1014,7 @@ const STR = {
     archive: { title: 'Archivio', intro: 'Tutti gli enigmi finora, da rigiocare. Contano per le statistiche, ma non per la serie.', today: 'Oggi',
       st: { solved: 'risolto', revealed: 'svelato', playing: 'iniziato', open: 'da fare' }, repeat: r => `Ripetizione del #${r}` },
     legal: { imprint: 'Note legali', privacy: 'Privacy', hash: '#it' },
+    book: 'Libro di enigmi (Amazon, in tedesco)',
     settings: { title: 'Impostazioni', theme: 'Tema', system: 'Sistema', light: 'Chiaro', dark: 'Scuro', themeNote: 'Sistema: chiaro o scuro, come impostato sul tuo telefono o computer.', language: 'Lingua',
       haptics: 'Feedback aptico', hapticsNote: 'Sul telefono a ogni tasto. Su Android anche per parole giuste e sbagliate.',
       keys: 'Numeri sulla tastiera', keysNote: 'In Easy, Hard e Mirror. Un enigma risolto del tutto senza di essi viene condiviso con ⭐.',
@@ -1056,6 +1062,13 @@ const STR = {
 const DAYKEY = { de: 'days', en: 'daysEn', fr: 'daysFr', it: 'daysIt' };
 const LANGS = CONFIG.languages;
 const LANG_NAMES = { de: 'Deutsch', en: 'English', fr: 'Français', it: 'Italiano' };
+// Unsere Kanäle und unser Buch. Nur einfache Links: Es wird nichts eingebunden oder von dort geladen, erst beim Antippen öffnet sich die fremde Seite.
+// Neues Buch oder anderer Link: nur hier ändern (das Buch ist bisher nur auf Deutsch, deshalb hreflang)
+const LINKS = {
+  instagram: 'https://www.instagram.com/ciphro.eu/',
+  tiktok: 'https://www.tiktok.com/@ciphro.eu',
+  book: 'https://amzn.eu/d/0ij969YA', // CIPHRO Adventkalender, Amazon KDP
+};
 
 /* ============================================================ Hilfen */
 const mq = q => !!(window.matchMedia && window.matchMedia(q).matches);
@@ -2233,10 +2246,11 @@ function langSeg(name, slim) {
     LANGS.map(v => [v, LANG_NAMES[v]]).map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}" data-lang="${v}"${lang === v ? ' checked' : ''}><span lang="${v}">${l}</span></label>`).join('') + '</div>';
 }
 
-// Impressum und Datenschutz: auf der Startkarte, im Ergebnis und in den Einstellungen (ständig leicht erreichbar). Eigene Seiten, auf Englisch mit Sprung zum englischen Teil
+// Unsere Kanäle, darunter Impressum und Datenschutz: auf der Startkarte, im Ergebnis und in den Einstellungen (ständig leicht erreichbar). Eigene Seiten, auf Englisch mit Sprung zum englischen Teil
 function legalLinks() {
-  const l = T().legal;
-  return `<p class="small legal"><a href="impressum.html${l.hash}">${esc(l.imprint)}</a> · <a href="datenschutz.html${l.hash}">${esc(l.privacy)}</a></p>`;
+  const l = T().legal, out = (url, text, hl) => `<a href="${url}" target="_blank" rel="noopener noreferrer"${hl ? ` hreflang="${hl}"` : ''}>${esc(text)}</a>`;
+  return `<p class="small follow">${out(LINKS.instagram, 'Instagram')} · ${out(LINKS.tiktok, 'TikTok')}<br>${out(LINKS.book, T().book, 'de')}</p>` +
+    `<p class="small legal"><a href="impressum.html${l.hash}">${esc(l.imprint)}</a> · <a href="datenschutz.html${l.hash}">${esc(l.privacy)}</a></p>`;
 }
 function renderHelp() {
   const h = T().help, secs = h.sections;
