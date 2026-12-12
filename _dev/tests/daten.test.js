@@ -269,8 +269,8 @@ test('Ab #19 in allen Sprachen nur A–Z (auch ohne Akzente) und höchstens 8 W�
       });
     }
   }
-  // Der Vorrat reicht bis Jahresende
-  assert.ok(NF.lastPlannedDay() >= '2026-12-31', `reicht nur bis ${NF.lastPlannedDay()}`);
+  // Der Vorrat reicht bis Ende Jänner 2027 (#103)
+  assert.ok(NF.lastPlannedDay() >= '2027-01-31', `reicht nur bis ${NF.lastPlannedDay()}`);
 });
 
 test('Englische Sätze enthalten keine Umlaute, deutsche keine englischen Apostrophe', () => {
