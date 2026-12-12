@@ -1347,6 +1347,125 @@ test('Teilen: Serie ab 2 Tagen in Folge, nicht bei 1 Tag und nicht im Archiv, au
   await page.context().close();
 });
 
+/* ------------------------------------------------------------ Spielstand mitnehmen und als App installieren (12.12.2026)
+   Ervin wünscht sich Konten und eine richtige App. Ohne Konto und ohne Server: Der Spielstand reist in einem Link (#mit=…),
+   den man auf dem anderen Gerät öffnet oder in den Einstellungen einfügt. Die Antwort zum Mitzählen reist nie mit. */
+const packMove = st => '#mit=' + Buffer.from(JSON.stringify(st), 'utf8').toString('base64url');
+async function moveLinkFrom(page) {
+  await page.click('#settingsBtn');
+  await page.click('#settingsBody [data-act="moveLink"]');
+  await page.waitForFunction(() => document.getElementById('moveMsg').textContent.length > 0);
+  return page.evaluate(() => navigator.clipboard.readText());
+}
+
+test('Spielstand mitnehmen: Link erstellen, auf dem anderen Gerät öffnen, alles zusammengeführt, Zählen bleibt aus', async () => {
+  // Gerät A: #3 gelöst, Einstellungen gewählt, dem Zählen zugestimmt
+  const a = { v: 2, seenHelp: true, theme: 'dark', haptics: false, easyKey: false, count: true, countV: 2, coach: { first: true },
+    days: { [keyOf(3)]: { easy: solvedState(3, 'easy'), hard: solvedState(3, 'hard') } }, daysFr: { [keyOf(2)]: { easy: solvedState(2, 'easy', 'fr') } } };
+  const pa = await openPage(env, { store: a, clipboard: true });
+  const link = await moveLinkFrom(pa);
+  assert.match(link, /^http:\/\/127\.0\.0\.1:\d+\/#mit=z[A-Za-z0-9_-]+$/, 'gepackter Link auf dieselbe Seite');
+  assert.ok(link.length < 3000, `Link ist ${link.length} Zeichen lang`);
+  assert.equal((await pa.textContent('#moveMsg')).trim(), 'Link kopiert. Öffne ihn auf dem anderen Gerät.');
+  noErrors(pa);
+  await pa.context().close();
+  // Gerät B: hat #2 gelöst und #3 Easy erst angefangen, Hell/Dunkel nie gewählt, Zählen nie gefragt
+  const b = { v: 2, seenHelp: true, theme: 'system', days: { [keyOf(2)]: { easy: solvedState(2, 'easy') }, [keyOf(3)]: { easy: playingState(3, 'easy') } } };
+  const pb = await openPage(env, { store: b, url: link.replace(/^http:\/\/127\.0\.0\.1:\d+\//, '') });
+  await pb.waitForFunction(() => !document.getElementById('notice').hidden && /übernommen/.test(document.getElementById('noticeText').textContent));
+  assert.equal((await pb.textContent('#noticeText')).trim(), 'Spielstand übernommen. Alles ist zusammengeführt.');
+  assert.equal(await pb.evaluate(() => location.hash), '', 'Anker verschwindet');
+  const s = await store(pb);
+  assert.equal(s.days[keyOf(2)].easy.status, 'solved', 'eigener Stand bleibt');
+  assert.equal(s.days[keyOf(3)].easy.status, 'solved', 'weiter ist gelöst');
+  assert.equal(s.days[keyOf(3)].hard.status, 'solved');
+  assert.equal(s.daysFr[keyOf(2)].easy.status, 'solved', 'auch andere Sprachen');
+  assert.deepEqual([s.theme, s.haptics, s.easyKey], ['dark', false, false], 'Einstellungen kommen mit, wo hier nichts gewählt war');
+  assert.equal(s.count, undefined, 'Zustimmung zum Zählen reist nicht mit');
+  assert.equal(s.countV, undefined);
+  assert.equal(s.moveNote, undefined, 'Hinweis nur einmal');
+  noErrors(pb);
+  // Nach dem Neuladen kein zweiter Hinweis
+  await pb.reload();
+  await pb.waitForFunction(() => document.querySelector('#issue') && document.querySelector('#issue').textContent);
+  assert.equal(await pb.isVisible('#notice'), false);
+  await pb.context().close();
+});
+
+test('Spielstand mitnehmen: Einfügen in den Einstellungen (App am iPhone), kaputte und fremde Links ändern nichts', async () => {
+  const src = { v: 2, seenHelp: true, days: { [keyOf(3)]: { easy: solvedState(3, 'easy') } } };
+  // Einfügen: die App am Home-Bildschirm hat keine Adresszeile
+  let page = await openPage(env, { store: { v: 2, seenHelp: true, days: {} } });
+  await page.click('#settingsBtn');
+  assert.ok(await page.isVisible('#movePaste'));
+  await page.fill('#movePaste', 'Hier mein Stand: https://ciphro.eu/' + packMove(src) + ' (von meinem Handy)');
+  await page.click('#settingsBody [data-act="moveTake"]');
+  await page.waitForFunction(() => !document.getElementById('notice').hidden && /übernommen/.test(document.getElementById('noticeText').textContent));
+  assert.equal((await store(page)).days[keyOf(3)].easy.status, 'solved');
+  noErrors(page);
+  // Unsinn eingefügt: Meldung, nichts passiert
+  await page.click('#settingsBtn');
+  await page.fill('#movePaste', 'https://ciphro.eu/#mit=zAAAAAAA');
+  await page.click('#settingsBody [data-act="moveTake"]');
+  await page.waitForFunction(() => document.getElementById('moveMsg').textContent.length > 0);
+  assert.equal((await page.textContent('#moveMsg')).trim(), 'Mit diesem Link ließ sich kein Spielstand übernehmen.');
+  await page.context().close();
+  // Fremder, präparierter Link: setzt weder die Zustimmung noch unbekannte Felder, kaputte Einträge fallen weg
+  const evil = { v: 2, count: true, countV: 2, moved: true, foo: 'bar', theme: '<b>x</b>', easyKey: { a: 1 },
+    days: { [keyOf(3)]: { easy: solvedState(3, 'easy'), hard: { status: 'gelöst', typed: 'x' } }, nichtDatum: { easy: solvedState(2, 'easy') } } };
+  page = await openPage(env, { store: { v: 2, seenHelp: true, days: {} }, url: packMove(evil) });
+  await page.waitForFunction(() => !document.getElementById('notice').hidden && /übernommen/.test(document.getElementById('noticeText').textContent));
+  const s = await store(page);
+  assert.equal(s.count, undefined);
+  assert.equal(s.countV, undefined);
+  assert.equal(s.moved, undefined);
+  assert.equal(s.foo, undefined);
+  assert.notEqual(s.theme, '<b>x</b>');
+  assert.notEqual(typeof s.easyKey, 'object');
+  assert.equal(s.days[keyOf(3)].easy.status, 'solved');
+  assert.equal(s.days[keyOf(3)].hard, undefined, 'kaputter Eintrag fällt weg');
+  assert.equal(s.days.nichtDatum, undefined);
+  noErrors(page);
+  await page.context().close();
+  // Kaputter Link direkt geöffnet: Hinweis, Stand unverändert
+  page = await openPage(env, { store: src, url: '#mit=zAAAAAAAAA' });
+  await page.waitForFunction(() => !document.getElementById('notice').hidden);
+  assert.equal((await page.textContent('#noticeText')).trim(), 'Mit diesem Link ließ sich kein Spielstand übernehmen.');
+  assert.equal((await store(page)).days[keyOf(3)].easy.status, 'solved');
+  await page.context().close();
+});
+
+test('Als App installieren: Knopf, wenn der Browser es anbietet, sonst eine Anleitung (iPhone eigens)', async () => {
+  // Chromium ohne Angebot: Anleitung fürs Browsermenü
+  let page = await openPage(env);
+  await page.click('#settingsBtn');
+  assert.match(await page.textContent('#settingsBody .set-app'), /Als App installieren[\s\S]*„App installieren“ oder „Zum Startbildschirm hinzufügen“/);
+  assert.equal(await page.$('#installBtn'), null);
+  // Der Browser bietet die Installation an: Knopf, der das Angebot öffnet und danach verschwindet
+  await page.evaluate(() => {
+    const e = new Event('beforeinstallprompt');
+    e.prompt = () => { window.__prompted = true; };
+    e.userChoice = Promise.resolve({ outcome: 'accepted' });
+    window.dispatchEvent(e);
+  });
+  await page.waitForSelector('#installBtn');
+  await page.click('#installBtn');
+  assert.equal(await page.evaluate(() => window.__prompted), true);
+  await page.waitForFunction(() => !document.getElementById('installBtn'));
+  noErrors(page);
+  await page.context().close();
+  // iPhone: Safari kennt kein Angebot, dort steht der Weg über Teilen
+  page = await openPage(env, { mobile: true, width: 390, height: 844, ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
+  await page.click('#settingsBtn');
+  assert.match(await page.textContent('#settingsBody .set-app'), /in Safari auf Teilen tippen und dann auf „Zum Home-Bildschirm“/);
+  await page.context().close();
+  // Englisch
+  page = await openPage(env, { locale: 'en-GB' });
+  await page.click('#settingsBtn');
+  assert.match(await page.textContent('#settingsBody .set-move'), /Take your progress along[\s\S]*never sent to a server/);
+  await page.context().close();
+});
+
 /* ------------------------------------------------------------ Impressum und Datenschutz */
 test('Impressum und Datenschutz: aus den Einstellungen erreichbar, in allen vier Sprachen, ohne fremde Server', async () => {
   let page = await openPage(env);
@@ -1383,7 +1502,7 @@ test('Impressum und Datenschutz: aus den Einstellungen erreichbar, in allen vier
   await page.click('main a[href="datenschutz.html"]');
   await page.waitForURL(/datenschutz\.html$/);
   const ds = (await page.textContent('main')).replace(/\s+/g, ' ');
-  for (const t of ['Links zu Quellen, Instagram, TikTok und Amazon', 'Wir binden nichts davon ein', 'keine Cookies', 'GitHub, Inc.', 'Datenschutzbehörde', 'Websitedaten von ciphro.eu löschen', 'nach dem #-Zeichen', 'Wie lange: bis du sie löschst', 'gemeinsam verantwortlich (Art. 26 DSGVO)', 'Ervin Curic, Reisenbauer-Ring 6/3/12, 2351 Wiener Neudorf', 'Wenn du uns schreibst', 'Cloudflare Email Routing', 'kein Profiling']) assert.ok(ds.includes(t), t);
+  for (const t of ['Spielstand mitnehmen', 'Deine Antwort zum anonymen Zählen ist nicht dabei', 'Links zu Quellen, Instagram, TikTok und Amazon', 'Wir binden nichts davon ein', 'keine Cookies', 'GitHub, Inc.', 'Datenschutzbehörde', 'Websitedaten von ciphro.eu löschen', 'nach dem #-Zeichen', 'Wie lange: bis du sie löschst', 'gemeinsam verantwortlich (Art. 26 DSGVO)', 'Ervin Curic, Reisenbauer-Ring 6/3/12, 2351 Wiener Neudorf', 'Wenn du uns schreibst', 'Cloudflare Email Routing', 'kein Profiling']) assert.ok(ds.includes(t), t);
   assert.equal(await page.locator('#en a[href^="mailto:"]').first().getAttribute('href'), 'mailto:contact@ciphro.eu');
   assert.equal(await page.locator('#fr a[href^="mailto:"]').first().getAttribute('href'), 'mailto:contact@ciphro.eu');
   assert.equal(await page.locator('#it a[href^="mailto:"]').first().getAttribute('href'), 'mailto:contatto@ciphro.eu');
