@@ -123,7 +123,7 @@ Ausführlich in [`_dev/redaktion/ANLEITUNG.md`](_dev/redaktion/ANLEITUNG.md). Ku
 2. Bestehende Fakten von Tagen, die schon erschienen sind, nie ändern, umsortieren oder löschen. Die Tests prüfen das.
 3. Als Pull Request einreichen. Die Tests laufen automatisch, der Faktenbericht steht in der Zusammenfassung des Laufs.
 
-Satzregeln: nur Buchstaben und Leerzeichen, am Ende ein Punkt. Keine Ziffern, Kommas, Bindestriche oder Apostrophe. Seit #9 nur A bis Z, auch im Deutschen kein Ä, Ö, Ü, ß. Seit #19 (8. November 2026) in allen vier Sprachen nur A bis Z, also auch im Französischen und Italienischen keine Akzente, und höchstens 8 Wörter pro Satz. Der Fahrplan reicht bis 31. Jänner 2027 (#103).
+Satzregeln: nur Buchstaben und Leerzeichen, am Ende ein Punkt. Keine Ziffern, Kommas, Bindestriche oder Apostrophe. Seit #9 nur A bis Z, auch im Deutschen kein Ä, Ö, Ü, ß. Seit #19 (8. November 2026) in allen vier Sprachen nur A bis Z, also auch im Französischen und Italienischen keine Akzente, und höchstens 8 Wörter pro Satz. Der Fahrplan reicht bis 28. Februar 2027 (#131).
 
 ## Tests
 
