@@ -413,6 +413,10 @@ dialog::backdrop{background:var(--scrim)}
 textarea{width:100%;font:inherit;font-size:.95rem;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);color:var(--text);resize:vertical}
 .legend{font-size:.84rem;color:var(--muted)}
 .actions-row{display:flex;flex-wrap:wrap;gap:8px}
+.paste{display:flex;gap:8px;margin-top:4px}
+.paste input{flex:1;min-width:0;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--sheet);color:var(--text);font:inherit;font-size:16px}
+.set-move .actions-row{margin:2px 0 10px}
+#moveMsg:empty{display:none}
 .legal,.follow{margin:14px 0 0;text-align:center}
 .legal a,.follow a{color:var(--muted);display:inline-block;padding:8px 4px}
 .follow{line-height:1.2}
@@ -686,7 +690,13 @@ const STR = {
       haptics: 'Haptisches Feedback', hapticsNote: 'Am Handy bei jedem Tastendruck. Auf Android zusätzlich bei richtigen und falschen Wörtern.',
       keys: 'Zahlen auf der Tastatur', keysNote: 'Bei Easy, Hard und Mirror. Wer ein Rätsel ganz ohne sie knackt, bekommt beim Teilen einen ⭐.',
       count: 'Anonym mitzählen', countNote: 'Hilft uns zu sehen, wie viele spielen und wiederkommen. Gezählt wird nur, wie oft ein Rätsel aufgerufen, gestartet, gelöst oder geteilt wird, dazu grob die Lösungszeit und an wie vielen Tagen du schon gespielt hast. Keine Kennung, keine Cookies, nichts über dich. Aus, solange du nicht zustimmst. Deine Serie und Statistik funktionieren in jedem Fall.', countGpc: 'Dein Browser bittet Websites, nichts zu erfassen (Global Privacy Control oder „Do Not Track“). Deshalb zählen wir bei dir nicht mit.',
-      privacy: 'Kein Konto, keine Werbung, kein Tracking. Dein Fortschritt bleibt nur in diesem Browser. Auf einem anderen Gerät oder als App am Home-Bildschirm beginnt die Statistik neu.',
+      privacy: 'Kein Konto, keine Werbung, kein Tracking. Dein Fortschritt bleibt in diesem Browser. Auf ein anderes Gerät oder in die App am Home-Bildschirm nimmst du ihn mit „Spielstand mitnehmen“ mit.',
+      move: 'Spielstand mitnehmen', moveNote: 'Erstellt einen Link mit deinem Spielstand. Öffne ihn auf dem anderen Gerät oder füge ihn dort hier ein. Dann wird alles zusammengeführt, nichts geht verloren. Der Link geht an keinen Server.',
+      moveBtn: 'Link erstellen', moveCopied: 'Link kopiert. Öffne ihn auf dem anderen Gerät.', movePaste: 'Link von einem anderen Gerät einfügen', moveTake: 'Übernehmen',
+      moveOk: 'Spielstand übernommen. Alles ist zusammengeführt.', moveBad: 'Mit diesem Link ließ sich kein Spielstand übernehmen.', moveDlg: 'Automatisches Kopieren klappt hier nicht. Der Link ist markiert, du kannst ihn selbst kopieren.', moveShare: 'Mein CIPHRO-Spielstand',
+      app: 'Als App installieren', appBtn: 'Installieren', appNote: 'Dann startet CIPHRO wie eine App vom Home-Bildschirm, ohne Browserleiste, und funktioniert auch offline.',
+      appIos: 'Auf iPhone und iPad: in Safari auf Teilen tippen und dann auf „Zum Home-Bildschirm“. Danach deinen Spielstand mit „Spielstand mitnehmen“ in die App holen.',
+      appOther: 'Im Menü deines Browsers „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.', appDone: 'CIPHRO läuft hier schon als App.',
       intro: 'Kurz-Einstieg ansehen', done: 'Fertig' },
     shareDlg: { title: 'Ergebnis teilen', note: 'Automatisches Kopieren klappt hier nicht. Der Text ist markiert, du kannst ihn selbst kopieren.', done: 'Fertig' },
     intro: {
@@ -797,7 +807,13 @@ const STR = {
       haptics: 'Haptic feedback', hapticsNote: 'On phones with every key press. On Android also for right and wrong words.',
       keys: 'Numbers on the keyboard', keysNote: 'In Easy, Hard and Mirror. Crack a puzzle entirely without them and you get a ⭐ when you share.',
       count: 'Count anonymously', countNote: 'Helps us see how many people play and come back. We only count how often a puzzle is opened, started, solved or shared, plus roughly the solving time and on how many days you have played. No ID, no cookies, nothing about you. Off unless you agree. Your streak and stats work either way.', countGpc: 'Your browser asks websites not to collect data (Global Privacy Control or “Do Not Track”), so we do not count you.',
-      privacy: 'No account, no ads, no tracking. Your progress stays in this browser only. On another device or as a home screen app, your statistics start fresh.',
+      privacy: 'No account, no ads, no tracking. Your progress stays in this browser. Use “Take your progress along” to move it to another device or into the home screen app.',
+      move: 'Take your progress along', moveNote: 'Creates a link with your progress. Open it on the other device, or paste it here over there. Everything is then merged and nothing gets lost. The link is never sent to a server.',
+      moveBtn: 'Create link', moveCopied: 'Link copied. Open it on the other device.', movePaste: 'Paste a link from another device', moveTake: 'Import',
+      moveOk: 'Progress imported. Everything has been merged.', moveBad: 'No progress could be imported from this link.', moveDlg: 'Copying automatically does not work here. The link is selected so you can copy it yourself.', moveShare: 'My CIPHRO progress',
+      app: 'Install as an app', appBtn: 'Install', appNote: 'CIPHRO then starts like an app from your home screen, without the browser bar, and works offline too.',
+      appIos: 'On iPhone and iPad: tap Share in Safari, then “Add to Home Screen”. Then bring your progress into the app with “Take your progress along”.',
+      appOther: 'In your browser menu, choose “Install app” or “Add to Home screen”.', appDone: 'CIPHRO is already running as an app here.',
       intro: 'Show the quick start', done: 'Done' },
     shareDlg: { title: 'Share result', note: 'Automatic copying does not work here. The text is selected so you can copy it yourself.', done: 'Done' },
     intro: {
@@ -908,7 +924,13 @@ const STR = {
       haptics: 'Retour haptique', hapticsNote: 'Sur téléphone à chaque touche. Sur Android aussi pour les mots justes et faux.',
       keys: 'Chiffres sur le clavier', keysNote: 'En Easy, Hard et Mirror. Une énigme résolue entièrement sans eux est partagée avec ⭐.',
       count: 'Comptage anonyme', countNote: 'Nous aide à savoir combien de personnes jouent et reviennent. Nous comptons seulement combien de fois une énigme est ouverte, commencée, résolue ou partagée, plus à peu près le temps de résolution et le nombre de jours où tu as joué. Aucun identifiant, aucun cookie, rien sur toi. Désactivé tant que tu n’as pas accepté. Ta série et tes statistiques fonctionnent dans tous les cas.', countGpc: 'Ton navigateur demande aux sites de ne rien collecter (Global Privacy Control ou « Do Not Track »). Nous ne te comptons donc pas.',
-      privacy: 'Pas de compte, pas de pub, pas de pistage. Ta progression reste uniquement dans ce navigateur. Sur un autre appareil ou en appli sur l’écran d’accueil, tes statistiques repartent de zéro.',
+      privacy: 'Pas de compte, pas de pub, pas de pistage. Ta progression reste dans ce navigateur. Avec « Emporter ma progression », tu la transfères sur un autre appareil ou dans l’appli de l’écran d’accueil.',
+      move: 'Emporter ma progression', moveNote: 'Crée un lien avec ta progression. Ouvre-le sur l’autre appareil ou colle-le ici là-bas. Tout est alors fusionné, rien ne se perd. Le lien n’est jamais envoyé à un serveur.',
+      moveBtn: 'Créer le lien', moveCopied: 'Lien copié. Ouvre-le sur l’autre appareil.', movePaste: 'Coller un lien venant d’un autre appareil', moveTake: 'Importer',
+      moveOk: 'Progression importée. Tout est fusionné.', moveBad: 'Aucune progression n’a pu être importée avec ce lien.', moveDlg: 'La copie automatique ne fonctionne pas ici. Le lien est sélectionné, tu peux le copier toi-même.', moveShare: 'Ma progression CIPHRO',
+      app: 'Installer comme appli', appBtn: 'Installer', appNote: 'CIPHRO démarre alors comme une appli depuis l’écran d’accueil, sans barre de navigateur, et fonctionne aussi hors ligne.',
+      appIos: 'Sur iPhone et iPad : dans Safari, touche Partager puis « Sur l’écran d’accueil ». Ensuite, transfère ta progression dans l’appli avec « Emporter ma progression ».',
+      appOther: 'Dans le menu de ton navigateur, choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».', appDone: 'CIPHRO fonctionne déjà comme appli ici.',
       intro: 'Revoir la prise en main', done: 'OK' },
     shareDlg: { title: 'Partager le résultat', note: 'La copie automatique ne fonctionne pas ici. Le texte est sélectionné, tu peux le copier toi-même.', done: 'OK' },
     intro: {
@@ -1020,7 +1042,13 @@ const STR = {
       haptics: 'Feedback aptico', hapticsNote: 'Sul telefono a ogni tasto. Su Android anche per parole giuste e sbagliate.',
       keys: 'Numeri sulla tastiera', keysNote: 'In Easy, Hard e Mirror. Un enigma risolto del tutto senza di essi viene condiviso con ⭐.',
       count: 'Conteggio anonimo', countNote: 'Ci aiuta a capire quante persone giocano e tornano. Contiamo solo quante volte un enigma viene aperto, iniziato, risolto o condiviso, più all’incirca il tempo di soluzione e in quanti giorni hai giocato. Nessun identificativo, nessun cookie, niente su di te. Disattivato finché non acconsenti. La tua serie e le statistiche funzionano comunque.', countGpc: 'Il tuo browser chiede ai siti di non raccogliere dati (Global Privacy Control o «Do Not Track»), quindi non ti contiamo.',
-      privacy: 'Nessun account, nessuna pubblicità, nessun tracciamento. I tuoi progressi restano solo in questo browser. Su un altro dispositivo o come app nella schermata Home, le statistiche ripartono da zero.',
+      privacy: 'Nessun account, nessuna pubblicità, nessun tracciamento. I tuoi progressi restano in questo browser. Con «Porta con te i progressi» li trasferisci su un altro dispositivo o nell’app della schermata Home.',
+      move: 'Porta con te i progressi', moveNote: 'Crea un link con i tuoi progressi. Aprilo sull’altro dispositivo oppure incollalo qui da lì. Tutto viene unito e non si perde niente. Il link non viene mai inviato a un server.',
+      moveBtn: 'Crea link', moveCopied: 'Link copiato. Aprilo sull’altro dispositivo.', movePaste: 'Incolla un link da un altro dispositivo', moveTake: 'Importa',
+      moveOk: 'Progressi importati. Tutto è stato unito.', moveBad: 'Da questo link non è stato possibile importare progressi.', moveDlg: 'La copia automatica qui non funziona. Il link è selezionato, puoi copiarlo tu.', moveShare: 'I miei progressi su CIPHRO',
+      app: 'Installa come app', appBtn: 'Installa', appNote: 'CIPHRO si avvia come un’app dalla schermata Home, senza la barra del browser, e funziona anche offline.',
+      appIos: 'Su iPhone e iPad: in Safari tocca Condividi e poi «Aggiungi alla schermata Home». Poi porta i progressi nell’app con «Porta con te i progressi».',
+      appOther: 'Nel menu del browser scegli «Installa app» o «Aggiungi a schermata Home».', appDone: 'Qui CIPHRO funziona già come app.',
       intro: 'Rivedi l’introduzione', done: 'Fatto' },
     shareDlg: { title: 'Condividi il risultato', note: 'La copia automatica qui non funziona. Il testo è selezionato, puoi copiarlo tu.', done: 'Fatto' },
     intro: {
@@ -1168,6 +1196,89 @@ function fixStore() {
 }
 fixStore();
 function save() { try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(store)); } catch (e) { /* ignorieren */ } }
+
+/* ============================================================ Spielstand mitnehmen (ohne Konto, ohne Server)
+   Der Link trägt den Spielstand im Anker (#mit=…), den Browser nie an einen Server schicken. Inhalt: nur die Spieltage
+   und wenige Einstellungen (Hell/Dunkel, Vibration, Zahlen auf der Tastatur). Nie die Antwort zum Mitzählen: Die gilt nur
+   für das Gerät, auf dem sie gegeben wurde, und ein fremder Link darf sie nicht setzen. Zusammengeführt wird wie beim Umzug
+   (mergeMoved): Was weiter ist, gewinnt; nichts geht verloren. Wo es geht, ist der Inhalt mit deflate gepackt („z…“).
+   Auf iPhone und iPad hat die App am Home-Bildschirm einen eigenen Speicher und keine Adresszeile: Dort fügt man den
+   Link in den Einstellungen ein. */
+const MOVE_KEYS = ['theme', 'haptics', 'easyKey'];
+const b64u = bytes => { let bin = ''; bytes.forEach(b => { bin += String.fromCharCode(b); }); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = str => { const b = str.replace(/-/g, '+').replace(/_/g, '/'); return Uint8Array.from(atob(b + '==='.slice((b.length + 3) % 4)), c => c.charCodeAt(0)); };
+async function pipeBytes(bytes, stream) {
+  const out = new Blob([bytes]).stream().pipeThrough(stream);
+  return new Uint8Array(await new Response(out).arrayBuffer());
+}
+// Nur, was ins Spiel gehört und die richtige Form hat: Ein fremder Link soll das Spiel nicht durcheinanderbringen.
+const okState = x => x && typeof x === 'object' && RANK[x.status] != null && (x.typed === undefined || Array.isArray(x.typed)) &&
+  (x.elapsed === undefined || typeof x.elapsed === 'number') && (x.sig === undefined || typeof x.sig === 'string');
+function moveData(src) {
+  const o = { v: 2, days: {} };
+  Object.values(DAYKEY).forEach(f => {
+    const map = src[f];
+    if (!map || typeof map !== 'object' || Array.isArray(map)) return;
+    const clean = {};
+    Object.keys(map).forEach(k => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !map[k] || typeof map[k] !== 'object') return;
+      const d = {};
+      MODES.forEach(m => { if (okState(map[k][m.id])) d[m.id] = map[k][m.id]; });
+      if (Object.keys(d).length) clean[k] = d;
+    });
+    o[f] = clean;
+  });
+  if (src.seenHelp === true) o.seenHelp = true;
+  if (src.coach && typeof src.coach === 'object' && !Array.isArray(src.coach)) {
+    o.coach = {};
+    Object.keys(src.coach).forEach(k => { if (typeof src.coach[k] === 'boolean' || typeof src.coach[k] === 'number') o.coach[k] = src.coach[k]; });
+  }
+  MOVE_KEYS.forEach(k => { const v = src[k]; if (typeof v === 'string' || typeof v === 'boolean') o[k] = v; });
+  if (o.theme && !['system', 'light', 'dark'].includes(o.theme)) delete o.theme;
+  return o;
+}
+async function moveLink() {
+  let bytes = new TextEncoder().encode(JSON.stringify(moveData(store))), pre = '';
+  try { if (window.CompressionStream) { bytes = await pipeBytes(bytes, new CompressionStream('deflate-raw')); pre = 'z'; } } catch (e) { pre = ''; bytes = new TextEncoder().encode(JSON.stringify(moveData(store))); }
+  return location.origin + location.pathname + '#mit=' + pre + b64u(bytes);
+}
+async function readMove(text) {
+  const m = /#mit=(z?)([A-Za-z0-9_-]{4,})/.exec(String(text || ''));
+  if (!m || m[2].length > 3000000) return null;
+  try {
+    let bytes = unb64u(m[2]);
+    if (m[1]) { if (!window.DecompressionStream) return null; bytes = await pipeBytes(bytes, new DecompressionStream('deflate-raw')); }
+    const inc = JSON.parse(new TextDecoder().decode(bytes));
+    if (!inc || inc.v !== 2 || !inc.days || typeof inc.days !== 'object') return null;
+    return moveData(inc);
+  } catch (e) { return null; }
+}
+// Übernehmen, speichern und die Seite neu laden: So zeigen Spiel, Serie und Statistik sicher den zusammengeführten Stand.
+async function takeMove(text) {
+  const inc = await readMove(text);
+  if (!inc) return false;
+  mergeMoved(inc);
+  fixStore();
+  store.moveNote = 'ok';
+  save();
+  try { location.replace(location.pathname + location.search); } catch (e) { location.reload(); }
+  return true;
+}
+(function moveFromLink() {
+  let h = '';
+  try { h = location.hash || ''; } catch (e) { return; }
+  if (!/^#mit=/.test(h)) return;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* Anker bleibt halt stehen */ }
+  takeMove(h).then(ok => { if (!ok) { notice = { text: T().settings.moveBad }; renderNotice(); } });
+})();
+
+/* Als App installieren: Chrome, Edge und Android melden mit „beforeinstallprompt“, dass das geht. Dann gibt es einen Knopf.
+   Safari auf iPhone und iPad kennt das nicht, dort steht, wie es per Hand geht. */
+let installEvt = null;
+const isStandalone = () => mq('(display-mode: standalone)') || (navigator.standalone === true);
+const isIos = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+window.addEventListener('beforeinstallprompt', e => { installEvt = e; if ($('#settingsDlg') && $('#settingsDlg').open) renderSettings(); });
+window.addEventListener('appinstalled', () => { installEvt = null; if ($('#settingsDlg') && $('#settingsDlg').open) renderSettings(); });
 
 /* ============================================================ Anonymer Zähler (nur mit Zustimmung)
    Standardmäßig aus. Erst wer im Ergebnis „Ja, zählt mit“ tippt (oder den Schalter in den Einstellungen einschaltet),
@@ -2223,6 +2334,27 @@ async function doShare(btn) {
   }
 }
 
+async function shareMove(btn) {
+  const t = T().settings, url = await moveLink(), msg = $('#moveMsg');
+  if (navigator.share && mq('(pointer: coarse)')) {
+    try { await navigator.share({ title: t.moveShare, url }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    toast(t.moveCopied);
+    if (msg) msg.textContent = t.moveCopied;
+  } catch (e) {
+    $('#shareBody').innerHTML = dlgHead('shareTitle', t.move) +
+      `<p class="small">${esc(t.moveDlg)}</p><textarea id="shareText" rows="6" readonly></textarea>` +
+      `<button class="btn primary" type="button" data-close>${esc(t.done)}</button>`;
+    const ta = $('#shareText');
+    ta.value = url;
+    openDlg($('#shareDlg'));
+    ta.focus(); ta.select();
+  }
+}
+
 /* ============================================================ Archiv, Einstellungen, Anleitung, Kurz-Einstieg */
 function renderArchive() {
   const t = T().archive, tk = realToday(), n = Math.max(0, dayIndex(tk)), map = daysMap();
@@ -2275,6 +2407,14 @@ function renderSettings() {
     `<div class="row"><label for="hapticsToggle"><strong>${esc(t.haptics)}</strong><br><span class="small">${esc(t.hapticsNote)}</span></label><input type="checkbox" switch id="hapticsToggle"${store.haptics ? ' checked' : ''}></div>` +
     `<div class="row"><label for="keysToggle"><strong>${esc(t.keys)}</strong><br><span class="small">${esc(t.keysNote)}</span></label><input type="checkbox" switch id="keysToggle"${easyKeyOn() ? ' checked' : ''}></div>` +
     `<div class="row"><label for="countToggle"><strong>${esc(t.count)}</strong><br><span class="small">${esc(gpcOn() ? t.countGpc : t.countNote)}</span></label><input type="checkbox" switch id="countToggle"${store.count === true && !gpcOn() ? ' checked' : ''}${gpcOn() ? ' disabled' : ''}></div>` +
+    `<div class="set-move"><h3>${esc(t.move)}</h3><p class="small">${esc(t.moveNote)}</p>` +
+      `<div class="actions-row"><button class="btn" type="button" data-act="moveLink" id="moveLinkBtn">${ICON.share}${esc(t.moveBtn)}</button></div>` +
+      `<label class="small" for="movePaste">${esc(t.movePaste)}</label>` +
+      `<div class="paste"><input id="movePaste" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://ciphro.eu/#mit=…"><button class="btn" type="button" data-act="moveTake">${esc(t.moveTake)}</button></div>` +
+      '<p class="small" id="moveMsg" role="status" aria-live="polite"></p></div>' +
+    `<div class="set-app"><h3>${esc(t.app)}</h3><p class="small">${esc(isStandalone() ? t.appDone : t.appNote)}</p>` +
+      (isStandalone() ? '' : installEvt ? `<div class="actions-row"><button class="btn" type="button" data-act="install" id="installBtn">${esc(t.appBtn)}</button></div>` : `<p class="small">${esc(isIos() ? t.appIos : t.appOther)}</p>`) +
+    '</div>' +
     `<p class="small">${esc(t.privacy)}</p>` +
     '<div class="actions-row">' +
       `<button class="btn primary" type="button" data-close>${esc(t.done)}</button>` +
@@ -2480,6 +2620,16 @@ document.addEventListener('click', e => {
   else if (act === 'next') { const m = nextOpenMode(current); if (m) setMode(m.id); }
   else if (act === 'toEasy') { setMode('easy'); $('#tab-easy').focus(); }
   else if (act === 'share') doShare(b);
+  else if (act === 'moveLink') shareMove(b);
+  else if (act === 'moveTake') {
+    const inp = $('#movePaste'), msg = $('#moveMsg');
+    takeMove(inp ? inp.value : '').then(ok => { if (!ok && msg) msg.textContent = T().settings.moveBad; });
+  }
+  else if (act === 'install' && installEvt) {
+    const ev = installEvt;
+    try { ev.prompt(); } catch (e) { /* nichts */ }
+    Promise.resolve(ev.userChoice).then(() => { installEvt = null; if ($('#settingsDlg').open) renderSettings(); }).catch(() => {});
+  }
   else if (act === 'countYes' || act === 'countNo') {
     const before = store.count;
     store.count = act === 'countYes';
@@ -2580,6 +2730,8 @@ renderStatic(); buildKeyboard();
   }
   // Umzug: einmal sagen, dass NUMIGMA jetzt CIPHRO heißt (wichtiger als die anderen Hinweise)
   if (moved === 'ok' || moved === 'empty' || moved === 'bad') notice = { text: T()[moved === 'ok' ? 'moved' : moved === 'bad' ? 'movedBad' : 'movedEmpty'] };
+  // Spielstand mitgenommen: nach dem Neuladen einmal sagen, dass es geklappt hat
+  if (store.moveNote) { notice = { text: T().settings[store.moveNote === 'ok' ? 'moveOk' : 'moveBad'] }; delete store.moveNote; save(); }
   setView(key, key !== today, link.m, false);
   syncUrl();
   if (!store.seenHelp) openIntro();

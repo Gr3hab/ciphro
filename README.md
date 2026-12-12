@@ -108,6 +108,13 @@ Der Browser speichert den Spielstand pro Adresse. Auf `ciphro.eu` wäre er ohne 
 
 Der Schlüssel `numfact.v2` bleibt, damit nichts umbenannt werden muss.
 
+
+## Spielstand mitnehmen und als App installieren (seit 12. Dezember 2026)
+
+Ohne Konto und ohne Server, in den Einstellungen:
+
+- **Spielstand mitnehmen:** „Link erstellen“ packt den Spielstand (alle Sprachen, dazu Hell/Dunkel, Vibration, Zahlen auf der Tastatur) mit deflate in den Anker `#mit=z…` und teilt oder kopiert den Link. Auf dem anderen Gerät den Link öffnen oder in den Einstellungen einfügen (nötig für die App am Home-Bildschirm auf iPhone und iPad, die einen eigenen Speicher und keine Adresszeile hat). Zusammengeführt wird wie beim Umzug: Was weiter ist, gewinnt, nichts geht verloren. Die Antwort zum Mitzählen reist nie mit; fremde oder kaputte Einträge werden verworfen.
+- **Als App installieren:** Wo der Browser es anbietet (Chrome, Edge, Android), gibt es einen Knopf; auf iPhone und iPad steht der Weg über „Teilen → Zum Home-Bildschirm“, sonst der Hinweis aufs Browsermenü. Eine App in den Stores bräuchte ein Entwicklerkonto bei Google (einmalig) oder Apple (jährlich).
 ## Neue Fakten hinzufügen
 
 Ausführlich in [`_dev/redaktion/ANLEITUNG.md`](_dev/redaktion/ANLEITUNG.md). Kurz:
