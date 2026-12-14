@@ -50,8 +50,11 @@
     lines.forEach(function (line) {
       // Leerzeichen um Komma, Strichpunkt, Bindestrich oder Punkt zählen nicht: „8, 1, 21“ ist dasselbe wie „8,1,21“
       line = line.replace(/\s*([-–.,;])\s*/g, '$1');
-      // Steht ein solches Zeichen zwischen Ziffern, trennt es Buchstaben, und Leerzeichen trennen Wörter
-      var compact = /\d[-–.,;]\d/.test(line);
+      // Steht ein solches Zeichen zwischen Ziffern, trennt es Buchstaben, und Leerzeichen trennen Wörter.
+      // Ebenso, wenn Ziffern ohne Trennung dastehen (wie bei Hard: „821144 812119“ sind zwei Wörter)
+      var compact = /\d[-–.,;]\d/.test(line) || line.split(/[\s\/|]+/).some(function (t) {
+        return /^\d+$/.test(t) && !(t.length <= 2 && +t >= 1 && +t <= 26);
+      });
       var words = compact ? line.split(/\s*[\/|]\s*|\s+/) : line.split(/\s*[\/|]\s*|\s{2,}/);
       var outWords = [];
       words.forEach(function (w) {
@@ -80,9 +83,11 @@
     var style = (form.querySelector('select[name="sep"]') || {}).value || 'dash';
     var join = { dash: ['-', ' '], space: [' ', ' / '], comma: [', ', ' / '], none: ['', ' '] }[style] || ['-', ' '];
     return text.split('\n').map(function (line) {
-      return plain(line).split(/\s+/).map(function (w) {
-        return w.replace(/[^A-Z]/g, '').split('').map(function (c) { return enc(c.charCodeAt(0) - 64); }).join(join[0]);
-      }).filter(Boolean).join(join[1]);
+      var words = plain(line).split(/\s+/).map(function (w) { return w.replace(/[^A-Z]/g, ''); }).filter(Boolean);
+      var codes = words.map(function (w) { return w.split('').map(function (c) { return enc(c.charCodeAt(0) - 64); }).join(join[0]); });
+      // Wörter aus einem Buchstaben: „1 2 3“ hieße zurückübersetzt ABC. Dann trennt / die Wörter („1 / 2 / 3“ = A B C)
+      var sep = join[1] === ' ' && words.length > 1 && words.some(function (w) { return w.length === 1; }) ? ' / ' : join[1];
+      return codes.join(sep);
     }).join('\n').trim();
   }
 

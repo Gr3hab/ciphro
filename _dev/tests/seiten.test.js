@@ -212,6 +212,9 @@ test('Übersetzer: Zahlen ↔ Buchstaben, Lesarten ohne Trennung, Spiegel, Versc
   assert.equal(await out(), 'HUND HAUS');
   await page.fill('#ub-ein', '8 - 21 - 14 - 4');
   assert.equal(await out(), 'HUND');
+  // Ohne Trennung, mehrere Wörter (wie bei Hard): Leerzeichen trennen Wörter
+  await page.fill('#ub-ein', '821144 812119');
+  assert.equal(await out(), '[821144] [812119]');
   // Richtung wechseln: Ergebnis wird zur Eingabe
   await page.fill('#ub-ein', '8 21 14 4');
   await page.check('input[name="dir"][value="txt"]');
@@ -230,6 +233,13 @@ test('Übersetzer: Zahlen ↔ Buchstaben, Lesarten ohne Trennung, Spiegel, Versc
   await page.selectOption('#ub-verschiebung', '0');
   await page.fill('#ub-ein', 'Bär Straße Café');
   assert.equal(await out(), '2-1-5-18 19-20-18-1-19-19-5 3-1-6-5');
+  // Wörter aus einem Buchstaben: hin und zurück bleiben es drei Wörter
+  await page.fill('#ub-ein', 'A B C');
+  assert.equal(await out(), '1 / 2 / 3');
+  await page.check('input[name="dir"][value="num"]');
+  assert.equal(await out(), 'A B C');
+  await page.check('input[name="dir"][value="txt"]');
+  await page.fill('#ub-ein', 'Bär Straße Café');
   await page.click('#ub-kopieren');
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), '2-1-5-18 19-20-18-1-19-19-5 3-1-6-5');
   // Zurück: mit Verschiebung entschlüsseln
