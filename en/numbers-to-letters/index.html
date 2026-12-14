@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Erzeugt von _dev/tools/seiten.js aus fakten.js, hier nicht von Hand ändern. -->
+<title>Numbers to letters: A1Z26 cipher decoder · CIPHRO</title>
+<meta name="description" content="Convert numbers to letters and letters to numbers: A = 1, B = 2 … Z = 26. With reversed alphabet, shift and all readings of digits without separators.">
+<link rel="canonical" href="https://ciphro.eu/en/numbers-to-letters/">
+<link rel="alternate" hreflang="de" href="https://ciphro.eu/de/zahlen-in-buchstaben/">
+<link rel="alternate" hreflang="en" href="https://ciphro.eu/en/numbers-to-letters/">
+<link rel="alternate" hreflang="fr" href="https://ciphro.eu/fr/alphabet-en-chiffres/">
+<link rel="alternate" hreflang="it" href="https://ciphro.eu/it/alfabeto-numerico/">
+<meta property="og:site_name" content="CIPHRO">
+<meta property="og:title" content="Numbers to letters: A1Z26 cipher decoder · CIPHRO">
+<meta property="og:description" content="Convert numbers to letters and letters to numbers: A = 1, B = 2 … Z = 26. With reversed alphabet, shift and all readings of digits without separators.">
+<meta property="og:locale" content="en_GB">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ciphro.eu/en/numbers-to-letters/">
+<meta property="og:image" content="https://ciphro.eu/og-en.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111715" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon.png">
+<script>try { var t = (JSON.parse(localStorage.getItem('numfact.v2') || '{}') || {}).theme; if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
+<link rel="stylesheet" href="/inhalt.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"CIPHRO","item":"https://ciphro.eu/en/"},{"@type":"ListItem","position":2,"name":"Numbers to letters","item":"https://ciphro.eu/en/numbers-to-letters/"}]}</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/en/" aria-label="CIPHRO, to today’s puzzle"><span>CIPH</span>RO</a>
+  <a class="btn" href="/en/">Play today</a>
+</header>
+<main>
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/en/">CIPHRO</a></li><li aria-current="page">Numbers to letters</li></ol></nav>
+<h1>Numbers to letters converter</h1>
+<p class="lead">A&nbsp;=&nbsp;1, B&nbsp;=&nbsp;2&nbsp;… Z&nbsp;=&nbsp;26: type numbers and read the letters straight away, or the other way round. Everything happens in your browser, nothing is sent.</p>
+<form class="tool" id="ub" autocomplete="off">
+<noscript><p>The converter needs JavaScript.</p></noscript>
+<div id="ub-werkzeuge" hidden>
+  <div class="seg" role="radiogroup" aria-label="Direction">
+    <label><input type="radio" name="dir" value="num" checked><span>Numbers → letters</span></label>
+    <label><input type="radio" name="dir" value="txt"><span>Letters → numbers</span></label>
+  </div>
+  <label class="lbl" id="ub-label" for="ub-ein">Your numbers</label>
+  <textarea id="ub-ein" rows="3" spellcheck="false" autocapitalize="characters">3 9 16 8 18 15</textarea>
+  <p class="hint" id="ub-hinweis">Separate numbers with spaces, commas or dashes. Separate words with a slash /, or with a space if you use dashes.</p>
+  <p class="lbl"><strong>Result</strong></p>
+  <div class="outbox"><output class="out" id="ub-aus" for="ub-ein" aria-live="polite"></output><button class="btn ghost" type="button" id="ub-kopieren">Copy</button></div>
+  <div class="readings" id="ub-lesarten" aria-live="polite"></div>
+  <details class="opts">
+    <summary>Settings</summary>
+    <fieldset><legend>Alphabet</legend>
+      <label class="radio"><input type="radio" name="alpha" value="n" checked> normal: A&nbsp;=&nbsp;1&nbsp;… Z&nbsp;=&nbsp;26</label>
+      <label class="radio"><input type="radio" name="alpha" value="m"> reversed: A&nbsp;=&nbsp;26&nbsp;… Z&nbsp;=&nbsp;1</label>
+    </fieldset>
+    <fieldset><legend><label for="ub-verschiebung">Shift</label></legend>
+      <select id="ub-verschiebung" name="shift"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option></select> <span class="small">0&nbsp;=&nbsp;none. With 3, A&nbsp;=&nbsp;4.</span>
+    </fieldset>
+    <fieldset id="ub-trennung" hidden><legend><label for="ub-sep">Separators in the result</label></legend>
+      <select id="ub-sep" name="sep"><option value="dash">8-1-12-12-15</option><option value="space">8 1 12 12 15</option><option value="comma">8, 1, 12, 12, 15</option><option value="none">81121215 · no separators (like Hard)</option></select>
+    </fieldset>
+  </details>
+</div>
+</form>
+<h2>The table: A = 1 to Z = 26</h2>
+<ol class="az" aria-label="The table: A = 1 to Z = 26"><li><b>A</b><span>1</span><span class="m">26</span></li><li><b>B</b><span>2</span><span class="m">25</span></li><li><b>C</b><span>3</span><span class="m">24</span></li><li><b>D</b><span>4</span><span class="m">23</span></li><li><b>E</b><span>5</span><span class="m">22</span></li><li><b>F</b><span>6</span><span class="m">21</span></li><li><b>G</b><span>7</span><span class="m">20</span></li><li><b>H</b><span>8</span><span class="m">19</span></li><li><b>I</b><span>9</span><span class="m">18</span></li><li><b>J</b><span>10</span><span class="m">17</span></li><li><b>K</b><span>11</span><span class="m">16</span></li><li><b>L</b><span>12</span><span class="m">15</span></li><li><b>M</b><span>13</span><span class="m">14</span></li><li><b>N</b><span>14</span><span class="m">13</span></li><li><b>O</b><span>15</span><span class="m">12</span></li><li><b>P</b><span>16</span><span class="m">11</span></li><li><b>Q</b><span>17</span><span class="m">10</span></li><li><b>R</b><span>18</span><span class="m">9</span></li><li><b>S</b><span>19</span><span class="m">8</span></li><li><b>T</b><span>20</span><span class="m">7</span></li><li><b>U</b><span>21</span><span class="m">6</span></li><li><b>V</b><span>22</span><span class="m">5</span></li><li><b>W</b><span>23</span><span class="m">4</span></li><li><b>X</b><span>24</span><span class="m">3</span></li><li><b>Y</b><span>25</span><span class="m">2</span></li><li><b>Z</b><span>26</span><span class="m">1</span></li></ol>
+<p class="legend">Letter, number, and below in small print the number in the reversed alphabet</p>
+<h2>How the number code works</h2>
+<p>In the A1Z26 code every letter gets its place in the alphabet: A is 1, B is 2, Z is 26. CAT becomes 3-1-20. Accents are dropped, so É becomes E.</p>
+<p>Without separators it gets tricky: 11 could be K or AA. The converter then shows every reading that works with numbers from 1 to 26.</p>
+<section class="faq">
+<h2>Frequently asked questions</h2>
+<h3>What is this code called?</h3>
+<p>Usually A1Z26, because A becomes 1 and Z becomes 26. It is also called the number alphabet or letter-number code. It is one of the simplest secret codes and popular for treasure hunts, escape rooms and in class.</p>
+<h3>What is the reversed alphabet?</h3>
+<p>The alphabet runs backwards: A&nbsp;=&nbsp;26, B&nbsp;=&nbsp;25&nbsp;… Z&nbsp;=&nbsp;1. In CIPHRO this is the Mirror level. CAT becomes 24-26-7.</p>
+<h3>And the shift?</h3>
+<p>Every number moves on by the same amount, and after 26 it starts again at 1. With a shift of 3, A&nbsp;=&nbsp;4 and X&nbsp;=&nbsp;1. It is the Caesar cipher with numbers, the idea behind the Impossible level.</p>
+<h3>Is my text stored or sent?</h3>
+<p>No. The converter only runs in your browser. Nothing is stored and nothing is sent.</p>
+</section>
+<h2>A new code every day</h2>
+<p>CIPHRO has a new number code every day in four levels. Crack it and discover a true fact.</p>
+<div class="cta-row"><a class="btn" href="/en/">Play today’s puzzle</a></div>
+</main>
+<footer class="foot">
+<p><a href="/en/">Today’s puzzle</a> · <a href="/en/puzzles/">All puzzles</a> · <a href="/en/facts/">Fact archive</a> · <a href="/en/numbers-to-letters/">Numbers to letters</a> · <a href="/de/buecher/" hreflang="de">Puzzle books (German)</a></p>
+<p class="langs">This page in: <a href="/de/zahlen-in-buchstaben/" hreflang="de" lang="de">Deutsch</a> · <strong lang="en">English</strong> · <a href="/fr/alphabet-en-chiffres/" hreflang="fr" lang="fr">Français</a> · <a href="/it/alfabeto-numerico/" hreflang="it" lang="it">Italiano</a></p>
+<p><a href="https://www.instagram.com/ciphro.eu/" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@ciphro.eu" rel="noopener">TikTok</a> · <a href="/impressum.html#en">Legal notice</a> · <a href="/datenschutz.html#en">Privacy</a></p>
+</footer>
+<script type="application/json" id="ub-tx">{"inNum":"Your numbers","inTxt":"Your text","hintNum":"Separate numbers with spaces, commas or dashes. Separate words with a slash /, or with a space if you use dashes.","hintTxt":"Accents are dropped (É becomes E), Ä, Ö and Ü become AE, OE and UE.","copy":"Copy","copied":"Copied ✓","readings":"Written without separators, possible readings:","more":"and {n} more","tooMany":"too many possibilities, please separate the numbers"}</script>
+<script>
+/* CIPHRO · Übersetzer Zahlen ↔ Buchstaben. Läuft nur im Browser, speichert und sendet nichts.
+   Wird von _dev/tools/seiten.js in die Übersetzer-Seiten eingesetzt (die Texte kommen aus <script id="ub-tx">).
+   Regeln wie im Spiel (kern.js): A = 1 … Z = 26, gespiegelt A = 26 … Z = 1, Verschiebung nach 26 wieder bei 1,
+   Ä → AE, Ö → OE, Ü → UE, ß → SS, Akzente fallen weg. */
+(function () {
+  'use strict';
+  var TX = JSON.parse(document.getElementById('ub-tx').textContent);
+  var form = document.getElementById('ub');
+  var inp = document.getElementById('ub-ein'), out = document.getElementById('ub-aus'), reads = document.getElementById('ub-lesarten');
+  var label = document.getElementById('ub-label'), hint = document.getElementById('ub-hinweis'), copyBtn = document.getElementById('ub-kopieren');
+  var shiftEl = document.getElementById('ub-verschiebung'), sepBox = document.getElementById('ub-trennung');
+  var MAX_READINGS = 400, SHOW_READINGS = 24;
+
+  function val(name) { var el = form.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
+  function shift() { var v = parseInt(shiftEl.value, 10); return isNaN(v) ? 0 : ((v % 26) + 26) % 26; }
+  function mirror() { return val('alpha') === 'm'; }
+  // Buchstabe (1–26) → Zahl im Code, und zurück
+  function enc(n) { if (mirror()) n = 27 - n; return ((n - 1 + shift()) % 26) + 1; }
+  function dec(c) { var n = (((c - 1 - shift()) % 26) + 26) % 26 + 1; if (mirror()) n = 27 - n; return String.fromCharCode(64 + n); }
+
+  function plain(s) {
+    return s.normalize('NFC').toUpperCase().replace(/ẞ/g, 'SS').replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE')
+      .replace(/Œ/g, 'OE').replace(/Æ/g, 'AE').normalize('NFD').replace(/[̀-ͯ]/g, '');
+  }
+
+  // Alle Zerlegungen einer Ziffernfolge in Zahlen von 1 bis 26 (ohne führende Null). Zuerst zählen, dann aufzählen.
+  function countSplits(s) {
+    var n = s.length, ways = new Array(n + 1).fill(0);
+    ways[n] = 1;
+    for (var i = n - 1; i >= 0; i--) {
+      if (s[i] === '0') continue;
+      ways[i] = ways[i + 1];
+      if (i + 1 < n && +s.substr(i, 2) <= 26) ways[i] += ways[i + 2];
+    }
+    return ways[0];
+  }
+  function splits(s) {
+    var res = [];
+    (function go(i, acc) {
+      if (i === s.length) { res.push(acc.slice()); return; }
+      if (s[i] === '0') return;
+      acc.push(+s[i]); go(i + 1, acc); acc.pop();
+      if (i + 1 < s.length && +s.substr(i, 2) <= 26) { acc.push(+s.substr(i, 2)); go(i + 2, acc); acc.pop(); }
+    })(0, []);
+    return res;
+  }
+
+  // Trennen Leerzeichen Wörter (sonst Buchstaben)? Ja, wenn Bindestrich, Komma, Punkt oder Strichpunkt zwischen Ziffern
+  // die Buchstaben trennt, oder wenn Ziffern ohne Trennung dastehen (wie bei Hard: „821144 812119“ sind zwei Wörter)
+  function spacesSplitWords(line) {
+    return /\d[-–.,;]\d/.test(line) || line.split(/[\s\/|]+/).some(function (t) {
+      return /^\d+$/.test(t) && !(t.length <= 2 && +t >= 1 && +t <= 26);
+    });
+  }
+
+  function decode(text) {
+    var lines = text.split('\n'), result = [], runs = [];
+    lines.forEach(function (line) {
+      // Leerzeichen um Komma, Strichpunkt, Bindestrich oder Punkt zählen nicht: „8, 1, 21“ ist dasselbe wie „8,1,21“
+      line = line.replace(/\s*([-–.,;])\s*/g, '$1');
+      var compact = spacesSplitWords(line);
+      var words = compact ? line.split(/\s*[\/|]\s*|\s+/) : line.split(/\s*[\/|]\s*|\s{2,}/);
+      var outWords = [];
+      words.forEach(function (w) {
+        var tokens = w.split(compact ? /[-–.,;]+/ : /[\s,;.\-–]+/).filter(function (t) { return t !== ''; });
+        if (!tokens.length) return;
+        // Ein Wort aus nur einer Ziffernfolge ist ohne Trennung geschrieben: „11“ kann K sein oder AA
+        var alone = tokens.length === 1;
+        var letters = tokens.map(function (t) {
+          if (!/^\d+$/.test(t)) return '?';
+          var v = +t, single = t.length <= 2 && v >= 1 && v <= 26;
+          var count = single && !alone ? 1 : countSplits(t);
+          if (count > 1) runs.push({ digits: t, count: count });
+          if (single) return dec(v);
+          if (count === 0) return '?';
+          if (count === 1) return splits(t)[0].map(dec).join('');
+          return '[' + t + ']';
+        });
+        outWords.push(letters.join(''));
+      });
+      result.push(outWords.join(' '));
+    });
+    return { text: result.join('\n').trim(), runs: runs };
+  }
+
+  function encode(text) {
+    var style = (form.querySelector('select[name="sep"]') || {}).value || 'dash';
+    var join = { dash: ['-', ' '], space: [' ', ' / '], comma: [', ', ' / '], none: ['', ' '] }[style] || ['-', ' '];
+    return text.split('\n').map(function (line) {
+      var words = plain(line).split(/\s+/).map(function (w) { return w.replace(/[^A-Z]/g, ''); }).filter(Boolean);
+      var codes = words.map(function (w) { return w.split('').map(function (c) { return enc(c.charCodeAt(0) - 64); }).join(join[0]); });
+      // Wäre das Leerzeichen zurückübersetzt eine Buchstabentrennung („1 2 3“ hieße ABC, „11 12“ hieße KL),
+      // trennt / die Wörter: „1 / 2 / 3“ = A B C
+      var sep = join[1] === ' ' && words.length > 1 && !spacesSplitWords(codes.join(' ')) ? ' / ' : join[1];
+      return codes.join(sep);
+    }).join('\n').trim();
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  var curDir = null, lastOut = '';
+  function update() {
+    var dir = val('dir');
+    // Richtung gewechselt: Das Ergebnis wird zur neuen Eingabe (wenn es eindeutig war)
+    if (curDir && dir !== curDir && lastOut && !/[\[?]/.test(lastOut)) inp.value = lastOut;
+    curDir = dir;
+    var toLetters = dir === 'num';
+    label.textContent = toLetters ? TX.inNum : TX.inTxt;
+    hint.textContent = toLetters ? TX.hintNum : TX.hintTxt;
+    sepBox.hidden = toLetters;
+    copyBtn.textContent = TX.copy;
+    if (!toLetters) { out.textContent = lastOut = encode(inp.value); reads.innerHTML = ''; return; }
+    var r = decode(inp.value);
+    out.textContent = lastOut = r.text;
+    reads.innerHTML = r.runs.slice(0, 6).map(function (run) {
+      if (run.count > MAX_READINGS) return '<p><b>' + esc(run.digits) + '</b>: ' + esc(TX.tooMany) + '</p>';
+      var all = splits(run.digits).map(function (p) { return p.map(dec).join(''); });
+      all.sort(function (a, b) { return a.length - b.length || (a < b ? -1 : 1); });
+      var shown = all.slice(0, SHOW_READINGS).join(' · ');
+      return '<p><b>' + esc(run.digits) + '</b>: ' + esc(shown) + (all.length > SHOW_READINGS ? ' ' + esc(TX.more(all.length - SHOW_READINGS)) : '') + '</p>';
+    }).join('');
+    if (r.runs.length) reads.insertAdjacentHTML('afterbegin', '<p>' + esc(TX.readings) + '</p>');
+  }
+  TX.more = (function (tpl) { return function (n) { return tpl.replace('{n}', n); }; })(TX.more);
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+  copyBtn.addEventListener('click', function () {
+    var text = out.textContent;
+    if (!text) return;
+    var done = function () { copyBtn.textContent = TX.copied; setTimeout(function () { copyBtn.textContent = TX.copy; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (err) { /* nichts */ }
+      document.body.removeChild(ta);
+    }
+  });
+  document.getElementById('ub-werkzeuge').hidden = false;
+  update();
+})();
+</script>
+</body>
+</html>

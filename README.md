@@ -16,12 +16,13 @@ Bis November 2026 hieß das Spiel NUMIGMA und lag unter `gr3hab.github.io/numfac
 | `fakten.js` | Alle Fakten auf Deutsch, Englisch, Französisch und Italienisch, mit ID, Thema und Quellen | ja |
 | `kern.js` | Spiellogik: Codes, Tagesrätsel, Prüfungen | ja |
 | `de/`, `en/`, `fr/`, `it/` | Das Spiel je Sprache, für Suchmaschinen und geteilte Links (eigener Titel, eigene Vorschau). **Erzeugt** aus `index.html` mit `_dev/tools/sprachseiten.js`, nicht von Hand ändern | ja |
-| `sitemap.xml`, `robots.txt`, `404.html` | Für Suchmaschinen: Liste aller Sprachseiten, Erlaubnis zum Durchsuchen, Seite für unbekannte Adressen. `sitemap.xml` ist erzeugt | ja |
-| `429c7c….txt` | IndexNow-Schlüssel: Damit meldet `.github/workflows/indexnow.yml` Änderungen an Bing und Co. Öffentlich, das ist so vorgesehen | ja |
+| `de/raetsel/`, `de/fakten/`, `de/zahlen-in-buchstaben/`, `de/buecher/` (und `en/puzzles/`, `en/facts/`, `en/numbers-to-letters/`, `fr/enigmes/`, `fr/faits/`, `fr/alphabet-en-chiffres/`, `it/enigmi/`, `it/fatti/`, `it/alfabeto-numerico/`) | Seiten für Suchmaschinen und Neugierige: alle vergangenen Rätsel mit Lösung (zugeklappt), Erklärung und Quelle, alle Fakten nach Themen, der Übersetzer Zahlen ↔ Buchstaben, die Rätselbücher. **Erzeugt** mit `_dev/tools/seiten.js` (Texte in `_dev/tools/seiten-texte.js`, Aussehen in `inhalt.css`, Cover in `bilder/`), nicht von Hand ändern | ja |
+| `sitemap.xml`, `robots.txt`, `404.html` | Für Suchmaschinen: Liste aller Seiten mit ihren Sprachfassungen, Erlaubnis zum Durchsuchen, Seite für unbekannte Adressen. `sitemap.xml` ist erzeugt (`_dev/tools/seiten.js`) | ja |
+| `429c7c….txt` | IndexNow-Schlüssel: Damit melden `.github/workflows/indexnow.yml` und `archiv.yml` Änderungen an Bing und Co. (`_dev/tools/indexnow.js`). Öffentlich, das ist so vorgesehen | ja |
 | `sw.js` | Offline-Hilfe: zuletzt geladene Fassung, wenn keine Verbindung da ist | ja |
 | `fonts/` | Schriften (lokal, keine Anfragen an fremde Server) | ja |
 | `og-de.png`, `og-en.png`, `og-fr.png`, `og-it.png`, `icon*.png`, `manifest.webmanifest` | Vorschaubilder für geteilte Links (je Sprache, gleiches Design), App-Icons, Home-Bildschirm-App. Alle erzeugt mit `_dev/grafik/render.js` | ja |
-| `impressum.html`, `datenschutz.html`, `recht.css` | Impressum und Datenschutz (Deutsch, darunter Englisch, Französisch, Italienisch). Verlinkt auf der Startkarte, im Ergebnis und in den Einstellungen, darüber die Links zu Instagram, TikTok und dem Buch auf Amazon (ändern in `index.html` unter `LINKS`) | ja |
+| `impressum.html`, `datenschutz.html`, `recht.css` | Impressum und Datenschutz (Deutsch, darunter Englisch, Französisch, Italienisch). Verlinkt auf der Startkarte, im Ergebnis und in den Einstellungen, darüber die Links zu Instagram und TikTok (`LINKS` in `index.html`) und zu unseren Seiten Rätselbücher, Fakten-Archiv und Übersetzer (`PAGES` in `index.html`) | ja |
 | `CNAME` | Eigene Adresse `ciphro.eu` für GitHub Pages | ja |
 | `_dev/` | Prüfseite, Tests, Redaktionsunterlagen, Nachweise, Code des anonymen Zählers (`_dev/zaehler/`, läuft bei Cloudflare) | **nein** |
 
@@ -35,7 +36,9 @@ GitHub Pages veröffentlicht Ordner, die mit `_` beginnen, nicht. Die Prüfseite
 - Alle Seiten verweisen aufeinander (`hreflang`), jede hat `canonical` auf sich selbst. Archivlinks mit `?n=` zählen deshalb nicht als eigene Seiten.
 - Ein kurzer Text in der Sprache steht fest in der Seite. Ihn lesen auch Suchmaschinen, die kein JavaScript ausführen. Sobald das Spiel startet, ersetzt es den Text.
 - Nach jeder Änderung an `index.html`: im Ordner `_dev` `node tools/sprachseiten.js` ausführen. Die Tests schlagen fehl, solange die Sprachseiten veraltet sind. Titel, Beschreibungen und Vorschau-Texte stehen in `_dev/tools/sprachseiten.js`, der Titel im Browser zusätzlich als `pageTitle` in `index.html` (ein Test prüft, dass beide gleich sind).
-- Nach jeder Veröffentlichung meldet `.github/workflows/indexnow.yml` die fünf Adressen an IndexNow (Bing, Yandex, Seznam, Naver, Yep). Google nimmt daran nicht teil und liest die Sitemap.
+- Nach jeder Veröffentlichung meldet `.github/workflows/indexnow.yml` die geänderten Seiten an IndexNow (Bing, Yandex, Seznam, Naver, Yep). Google nimmt daran nicht teil und liest die Sitemap (in der Google Search Console eingereicht).
+- **Archiv, Fakten, Übersetzer, Bücher (seit 14. Dezember 2026):** Damit CIPHRO auch über Fakten („Wie lange können Faultiere …“), über „Zahlen in Buchstaben“ und über die Bücher gefunden wird, gibt es eigene Seiten in allen vier Sprachen (siehe Tabelle oben). Jeden Tag um 12:17 UTC erzeugt `.github/workflows/archiv.yml` die Seite des Vortags, aktualisiert Fakten und Sitemap, speichert das auf `main`, lässt GitHub Pages neu bauen und meldet die neuen Adressen an IndexNow. Ein Tag erscheint erst, wenn er überall auf der Welt vorbei ist (auch in UTC−12), damit nie die Lösung eines Rätsels online steht, das irgendwo noch läuft. Von Hand: im Ordner `_dev` `node tools/seiten.js`. Nach einer Korrektur in `fakten.js` (z. B. einer Erklärung) ebenfalls einmal laufen lassen, sonst schlagen die Tests fehl.
+- Neues Buch oder Link zum Tierreich-Buch: in `_dev/tools/seiten-texte.js` unter `BOOK_PAGE` eintragen (Cover als JPG mit etwa 480 Pixel Breite nach `bilder/`), dann `node tools/seiten.js`.
 
 ## Links zum Teilen
 

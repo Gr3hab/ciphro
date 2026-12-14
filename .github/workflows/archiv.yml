@@ -1,0 +1,65 @@
+# Archiv: Jeden Tag kommt die Seite des Vortags dazu (vier Codes mit Lösung, Erklärung und Quelle, in allen vier
+# Sprachen), dazu die Fakten nach Themen und die sitemap.xml. Erst wenn der Tag überall auf der Welt vorbei ist,
+# auch in der letzten Zeitzone (UTC−12): Darum läuft das hier um 12:17 UTC (13:17 Uhr in Wien, im Sommer 14:17 Uhr).
+# So verrät keine Seite die Lösung eines Rätsels, das irgendwo noch gespielt wird.
+# Danach: GitHub Pages neu bauen lassen und die neuen Seiten an IndexNow melden (Bing & Co.).
+# Von Hand starten: Actions → Archiv → Run workflow. Läuft nichts Neues an, steht im Protokoll „Alles aktuell“.
+name: Archiv
+
+on:
+  schedule:
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: archiv
+  cancel-in-progress: false
+
+jobs:
+  archiv:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Seiten erzeugen
+        id: seiten
+        run: |
+          node _dev/tools/seiten.js --urls "$RUNNER_TEMP/neu.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "nummer=$(node -e "console.log(require('./_dev/tools/seiten.js').lastOverNumber())")" >> "$GITHUB_OUTPUT"
+      - name: Speichern
+        id: speichern
+        run: |
+          if [ -z "$(git status --porcelain -- de en fr it sitemap.xml)" ]; then echo "Nichts Neues." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A -- de en fr it sitemap.xml
+          git commit -q -m "Archiv: Seiten bis Rätsel #${{ steps.seiten.outputs.nummer }}"
+          for i in 1 2 3; do
+            if git pull -q --rebase origin main && git push -q origin HEAD:main; then echo "neu=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+            sleep 10
+          done
+          echo "Speichern fehlgeschlagen" >&2; exit 1
+      - name: GitHub Pages neu bauen
+        if: steps.speichern.outputs.neu == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null && echo "Pages-Bau angestoßen." || echo "Pages-Bau nicht angestoßen (läuft meist trotzdem von selbst)."
+      - name: Auf die Veröffentlichung warten
+        if: steps.speichern.outputs.neu == '1'
+        run: |
+          u=$(grep -m1 -E '/de/raetsel/[0-9]+/$' "$RUNNER_TEMP/neu.txt" || head -n 1 "$RUNNER_TEMP/neu.txt")
+          for i in $(seq 1 40); do
+            if curl -fsS -o /dev/null "$u"; then echo "Online: $u" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            sleep 15
+          done
+          echo "Noch nicht online: $u (wird trotzdem gemeldet)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Neue Seiten an IndexNow melden
+        if: steps.speichern.outputs.neu == '1'
+        run: node _dev/tools/indexnow.js --urls "$RUNNER_TEMP/neu.txt" | tee -a "$GITHUB_STEP_SUMMARY"
