@@ -1880,3 +1880,32 @@ test('Zähler: Frage im Ergebnis passt auf kleine Handys, in allen Sprachen', as
     await page.context().close();
   }
 });
+
+test('Große Schrift am Handy (Seitenzoom 130–150 %): Kopf, Werkzeuge, Sprachwahl, Statistik und Archiv überlappen nicht', async () => {
+  const overlap = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+  for (const width of [214, 246, 277]) {
+    const page = await openPage(env, { store: null, width, height: Math.round(width * 2.05), mobile: true });
+    // Sprachwahl im Kurz-Einstieg: jeder Name passt in sein Feld
+    const segs = await page.$$eval('#introBody .seg.four label', ls => ls.map(l => [l.textContent.trim(), l.scrollWidth <= l.clientWidth + 1]));
+    segs.forEach(([n, fits]) => assert.ok(fits, `${width}px: Sprache ${n} abgeschnitten`));
+    await page.click('#introBody [data-close]');
+    await page.click('#startBtn');
+    const box = sel => page.$eval(sel, e => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; });
+    const brandKids = await page.$$eval('.brand > *', es => es.map(e => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.left + e.scrollWidth, top: r.top, bottom: r.bottom }; }));
+    const icons = await box('#menu');
+    brandKids.forEach(b => assert.ok(!overlap(b, icons), `${width}px: Titel oder Datum unter den Symbolen`));
+    const tools = await page.$$eval('#tools > .tool', ts => ts.filter(t => t.offsetParent).map(t => { const r = t.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, fits: t.scrollWidth <= t.clientWidth + 1, id: t.id }; }));
+    tools.forEach(t => assert.ok(t.fits, `${width}px: ${t.id} abgeschnitten`));
+    for (let i = 0; i < tools.length; i++) for (let j = i + 1; j < tools.length; j++) assert.ok(!overlap(tools[i], tools[j]), `${width}px: ${tools[i].id} überlappt ${tools[j].id}`);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, `${width}px: Seite breiter als der Bildschirm`);
+    await page.click('#statsBtn');
+    const stats = await page.$$eval('#statsBody .stats > *, .stats > *', es => es.map(e => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, fits: e.scrollWidth <= e.clientWidth + 1 }; }));
+    for (let i = 0; i < stats.length; i++) { assert.ok(stats[i].fits, `${width}px: Statistikzahl abgeschnitten`); for (let j = i + 1; j < stats.length; j++) assert.ok(!overlap(stats[i], stats[j]), `${width}px: Statistik überlappt`); }
+    await page.keyboard.press('Escape');
+    await page.click('#archiveBtn');
+    const day = await page.$eval('.day', d => { const t = d.querySelector('.t').getBoundingClientRect(), m = d.querySelector('.marks').getBoundingClientRect(); return { t: { left: t.left, right: t.left + d.querySelector('.t').scrollWidth, top: t.top, bottom: t.bottom }, m: { left: m.left, right: m.right, top: m.top, bottom: m.bottom } }; });
+    assert.ok(!overlap(day.t, day.m), `${width}px: Archiv-Datum unter den Stufen`);
+    noErrors(page);
+    await page.context().close();
+  }
+});

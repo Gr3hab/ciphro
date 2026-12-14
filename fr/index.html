@@ -327,6 +327,24 @@ a{color:var(--ink)}
   .card{padding:16px 14px}
 }
 @media (max-width:380px){ .dlg .eyebrow:not(.keep){display:none} .dlg{padding:16px 14px 18px;gap:12px} }
+@media (max-width:300px){
+  /* Große Schrift am Handy (Chrome zoomt die Seite mit) oder sehr schmale Geräte: nichts überlappt */
+  .issue{white-space:normal;line-height:1.25}
+  .icons{gap:3px}
+  .ib{width:31px;height:31px}
+  .ib svg{width:16px;height:16px}
+  .tool{padding:4px 5px}
+  .tool svg{display:none}
+}
+@media (max-width:250px){
+  .brand h1{font-size:.95rem}
+  .issue{font-size:.72rem}
+  .ib{width:28px;height:28px}
+  .ib svg{width:15px;height:15px}
+  .tools{grid-template-columns:1fr 1fr}
+  .tools > .ghost{grid-column:1 / -1;min-height:28px}
+}
+@media (max-width:230px){ .top{flex-wrap:wrap;row-gap:4px} .icons{margin-left:auto} }
 @media (max-height:700px){ :root{--kh:44px} .top{padding-block:6px 6px} .bar{min-height:40px;padding-block:3px} }
 @media (max-height:600px){ :root{--kh:40px} .kb{gap:5px} .dock{gap:6px} }
 
@@ -398,6 +416,7 @@ dialog::backdrop{background:var(--scrim)}
 .seg.four label{padding-inline:2px;text-align:center;font-size:.86rem}
 .seg.four.slim label{font-size:.84rem}
 .seg.slim label{min-height:36px;font-size:.88rem}
+@media (max-width:300px){ .seg.four{grid-template-columns:repeat(2, minmax(0,1fr))} .seg.four label:nth-child(2){border-right:0} .seg.four label:nth-child(-n+2){border-bottom:1px solid var(--line)} }
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .row input[type="checkbox"]{width:44px;height:26px;accent-color:var(--ink);cursor:pointer;flex:none}
 .days{display:flex;flex-direction:column;gap:6px;max-height:min(56dvh, 460px);overflow-y:auto;padding-right:2px}
@@ -410,6 +429,7 @@ dialog::backdrop{background:var(--scrim)}
 .marks .s{background:var(--marker);color:var(--marker-text)}
 .marks .v{background:transparent;box-shadow:inset 0 0 0 1px var(--pencil);color:var(--pencil)}
 .marks .p{box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink);background:transparent}
+@media (max-width:300px){ .stats{grid-template-columns:repeat(2, minmax(0,1fr));row-gap:12px} .day{grid-template-columns:minmax(0,1fr);gap:6px} .dlg-head > :first-child{min-width:0} .dlg h2{font-size:.85rem;overflow-wrap:anywhere} .dlg-head{gap:8px} }
 textarea{width:100%;font:inherit;font-size:.95rem;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);color:var(--text);resize:vertical}
 .legend{font-size:.84rem;color:var(--muted)}
 .actions-row{display:flex;flex-wrap:wrap;gap:8px}
@@ -687,7 +707,7 @@ const STR = {
     legal: { imprint: 'Impressum', privacy: 'Datenschutz', hash: '' },
     book: 'Rätselbuch (Amazon)',
     settings: { title: 'Einstellungen', theme: 'Design', system: 'System', light: 'Hell', dark: 'Dunkel', themeNote: 'System: hell oder dunkel, je nachdem, wie dein Handy oder Computer eingestellt ist.', language: 'Sprache',
-      haptics: 'Haptisches Feedback', hapticsNote: 'Am Handy bei jedem Tastendruck. Auf Android zusätzlich bei richtigen und falschen Wörtern.',
+      haptics: 'Vibration', hapticsNote: 'Das Handy vibriert kurz bei jedem Tastendruck. Auf Android auch bei richtigen und falschen Wörtern.',
       keys: 'Zahlen auf der Tastatur', keysNote: 'Bei Easy, Hard und Mirror. Wer ein Rätsel ganz ohne sie knackt, bekommt beim Teilen einen ⭐.',
       count: 'Anonym mitzählen', countNote: 'Hilft uns zu sehen, wie viele spielen und wiederkommen. Gezählt wird nur, wie oft ein Rätsel aufgerufen, gestartet, gelöst oder geteilt wird, dazu grob die Lösungszeit und an wie vielen Tagen du schon gespielt hast. Keine Kennung, keine Cookies, nichts über dich. Aus, solange du nicht zustimmst. Deine Serie und Statistik funktionieren in jedem Fall.', countGpc: 'Dein Browser bittet Websites, nichts zu erfassen (Global Privacy Control oder „Do Not Track“). Deshalb zählen wir bei dir nicht mit.',
       privacy: 'Kein Konto, keine Werbung, kein Tracking. Dein Fortschritt bleibt in diesem Browser. Auf ein anderes Gerät oder in die App am Home-Bildschirm nimmst du ihn mit „Spielstand mitnehmen“ mit.',
@@ -710,7 +730,7 @@ const STR = {
       title: 'So funktioniert’s',
       lead: 'Jede Zahl steht für einen Buchstaben. Knacke den Code und du erfährst einen wahren Fakt. Jeden Tag vier neue.',
       sections: [
-        ['Die vier Stufen', '<ul><li><strong>Easy:</strong> A&nbsp;=&nbsp;1 … Z&nbsp;=&nbsp;26. Jede Zahl hat ihr eigenes Kästchen.</li><li><strong>Hard:</strong> dieselben Zahlen, aber ohne Trennung. 1 1 kann K sein oder AA.</li><li><strong>Mirror:</strong> rückwärts, A&nbsp;=&nbsp;26 … Z&nbsp;=&nbsp;1, ohne Trennung.</li><li><strong>Impossible:</strong> Das Alphabet ist um eine geheime Zahl verschoben, ohne Trennung.</li></ul><p>Die Kästchen verraten immer, wie viele Buchstaben ein Wort hat. Es gibt nur die 26&nbsp;Buchstaben A bis&nbsp;Z, keine Umlaute und kein&nbsp;ß.</p>'],
+        ['Die vier Stufen', '<ul><li><strong>Easy:</strong> A&nbsp;=&nbsp;1 … Z&nbsp;=&nbsp;26. Jede Zahl hat ihr eigenes Kästchen.</li><li><strong>Hard:</strong> dieselben Zahlen, aber ohne Trennung. 11 kann K sein oder AA.</li><li><strong>Mirror:</strong> rückwärts, A&nbsp;=&nbsp;26 … Z&nbsp;=&nbsp;1, ohne Trennung.</li><li><strong>Impossible:</strong> Das Alphabet ist um eine geheime Zahl verschoben, ohne Trennung.</li></ul><p>Die Kästchen verraten immer, wie viele Buchstaben ein Wort hat. Es gibt nur die 26&nbsp;Buchstaben A bis&nbsp;Z, keine Umlaute und kein&nbsp;ß.</p>'],
         ['Tippen und korrigieren', '<p>Tippe ein Kästchen an und schreibe mit der Tastatur. Jedes Kästchen lässt sich einzeln überschreiben. Ein volles, aber falsches Wort wird rot und gestrichelt umrandet. Richtige Wörter werden grün markiert. Der Pfeil springt zum nächsten Wort.</p><p>Am Computer: Buchstaben tippen, Pfeiltasten, Enter für das nächste Wort, Rücktaste.</p>'],
         ['Tipps, Schlüssel, Auflösen', '<p>Pro Rätsel hast du drei Tipps. Ein Tipp deckt das gewählte Kästchen auf. Bei Impossible zeigt er stattdessen, wo in einem Wort die Buchstaben getrennt sind. Bevor ein Tipp verbraucht wird, fragt das Spiel kurz nach.</p><p>Der <strong>Schlüssel</strong> blendet die Zahlen auf der Tastatur ein: bei Easy, Hard und Mirror gratis und von Anfang an eingeschaltet. Du kannst ihn ausschalten, das merkt sich das Spiel. Wer ein Rätsel ganz ohne Schlüssel knackt, bekommt beim Teilen einen ⭐. Bei Impossible gibt es keinen.</p><p><strong>Auflösen</strong> zeigt die ganze Lösung. Dann zählt das Rätsel nicht als gelöst.</p>'],
         ['Grün, Gelb, Rot', '<p>Im Ergebnis steht jedes Kästchen für ein Wort: 🟩 ohne Hilfe gelöst, 🟨 mit Tipp oder Trennung, 🟥 aufgelöst. Einmal gelb bleibt gelb. Ein kleiner Punkt am grünen Wort zeigt dir schon im Rätsel, wo du Hilfe hattest.</p><p>Geteilt werden nur Stufen, die du selbst geknackt hast. Die Lösung wird dabei nie verraten.</p>'],
@@ -721,7 +741,7 @@ const STR = {
     },
     rules: {
       easy: { short: 'A = 1 … Z = 26', sub: null, text: 'Jede Zahl steht für einen Buchstaben: A = 1, B = 2 … Z = 26.', ex: 'HUND → 8 · 21 · 14 · 4' },
-      hard: { short: 'A = 1 … Z = 26', sub: 'ohne Trennung', text: 'Dieselben Zahlen wie bei Easy, aber ohne Trennung. Wo endet ein Buchstabe? 1 1 kann K sein oder AA. Die Anzahl der Kästchen verrät, wie viele Buchstaben es sind.', ex: 'HUND → 821144' },
+      hard: { short: 'A = 1 … Z = 26', sub: 'ohne Trennung', text: 'Dieselben Zahlen wie bei Easy, aber ohne Trennung. Wo endet ein Buchstabe? 11 kann K sein oder AA. Die Anzahl der Kästchen verrät, wie viele Buchstaben es sind.', ex: 'HUND → 821144' },
       mirror: { short: 'A = 26 … Z = 1', sub: 'rückwärts, ohne Trennung', text: 'Das Alphabet läuft rückwärts: A = 26, B = 25 … Z = 1. Ebenfalls ohne Trennung.', ex: 'HUND → 1961323' },
       impossible: { short: 'A = ? … Z = ?', sub: 'geheim, ohne Trennung', text: 'Das Alphabet ist um eine geheime Zahl verschoben, ohne Trennung. Tipps zeigen hier nur, wo in einem Wort die Buchstaben getrennt sind.', ex: null }
     },
@@ -804,7 +824,7 @@ const STR = {
     legal: { imprint: 'Legal notice', privacy: 'Privacy', hash: '#en' },
     book: 'Puzzle book (Amazon, German)',
     settings: { title: 'Settings', theme: 'Theme', system: 'System', light: 'Light', dark: 'Dark', themeNote: 'System: light or dark, matching the setting on your phone or computer.', language: 'Language',
-      haptics: 'Haptic feedback', hapticsNote: 'On phones with every key press. On Android also for right and wrong words.',
+      haptics: 'Vibration', hapticsNote: 'Your phone vibrates briefly with every key press. On Android also for right and wrong words.',
       keys: 'Numbers on the keyboard', keysNote: 'In Easy, Hard and Mirror. Crack a puzzle entirely without them and you get a ⭐ when you share.',
       count: 'Count anonymously', countNote: 'Helps us see how many people play and come back. We only count how often a puzzle is opened, started, solved or shared, plus roughly the solving time and on how many days you have played. No ID, no cookies, nothing about you. Off unless you agree. Your streak and stats work either way.', countGpc: 'Your browser asks websites not to collect data (Global Privacy Control or “Do Not Track”), so we do not count you.',
       privacy: 'No account, no ads, no tracking. Your progress stays in this browser. Use “Take your progress along” to move it to another device or into the home screen app.',
@@ -827,7 +847,7 @@ const STR = {
       title: 'How to play',
       lead: 'Each number stands for a letter. Crack the code and learn a true fact. Four new ones every day.',
       sections: [
-        ['The four levels', '<ul><li><strong>Easy:</strong> A&nbsp;=&nbsp;1 … Z&nbsp;=&nbsp;26. Each number has its own box.</li><li><strong>Hard:</strong> the same numbers, but with no separators. 1 1 could be K or AA.</li><li><strong>Mirror:</strong> backwards, A&nbsp;=&nbsp;26 … Z&nbsp;=&nbsp;1, no separators.</li><li><strong>Impossible:</strong> the alphabet is shifted by a secret number, no separators.</li></ul><p>The boxes always tell you how many letters a word has.</p>'],
+        ['The four levels', '<ul><li><strong>Easy:</strong> A&nbsp;=&nbsp;1 … Z&nbsp;=&nbsp;26. Each number has its own box.</li><li><strong>Hard:</strong> the same numbers, but with no separators. 11 could be K or AA.</li><li><strong>Mirror:</strong> backwards, A&nbsp;=&nbsp;26 … Z&nbsp;=&nbsp;1, no separators.</li><li><strong>Impossible:</strong> the alphabet is shifted by a secret number, no separators.</li></ul><p>The boxes always tell you how many letters a word has.</p>'],
         ['Typing and fixing', '<p>Tap a box and type with the keyboard. You can type over any box on its own. A full word that is wrong gets a red dashed outline. Correct words are highlighted in green. The arrow jumps to the next word.</p><p>On a computer: type letters, use the arrow keys, Enter for the next word and Backspace.</p>'],
         ['Hints, key, reveal', '<p>You get three hints per puzzle. A hint reveals the selected box. In Impossible it shows where the letters split within a word instead. Before a hint is used up, the game asks you to confirm.</p><p>The <strong>key</strong> shows the numbers on the keyboard: free and switched on from the start in Easy, Hard and Mirror. You can turn it off, and the game remembers that. Crack a puzzle entirely without the key and you get a ⭐ when you share. There is no key in Impossible.</p><p><strong>Reveal</strong> shows the whole answer. The puzzle then does not count as solved.</p>'],
         ['Green, yellow, red', '<p>In your result, each square stands for one word: 🟩 solved without help, 🟨 with a hint or split, 🟥 revealed. Once yellow, always yellow. A small dot on a green word shows you where you had help.</p><p>Only levels you actually cracked are shared. Sharing never gives away the answer.</p>'],
@@ -838,7 +858,7 @@ const STR = {
     },
     rules: {
       easy: { short: 'A = 1 … Z = 26', sub: null, text: 'Each number stands for a letter: A = 1, B = 2 … Z = 26.', ex: 'CAT → 3 · 1 · 20' },
-      hard: { short: 'A = 1 … Z = 26', sub: 'no separators', text: 'The same numbers as Easy, but with no separators. Where does a letter end? 1 1 could be K or AA. The number of boxes tells you how many letters there are.', ex: 'CAT → 3120' },
+      hard: { short: 'A = 1 … Z = 26', sub: 'no separators', text: 'The same numbers as Easy, but with no separators. Where does a letter end? 11 could be K or AA. The number of boxes tells you how many letters there are.', ex: 'CAT → 3120' },
       mirror: { short: 'A = 26 … Z = 1', sub: 'backwards, no separators', text: 'The alphabet runs backwards: A = 26, B = 25 … Z = 1. Also with no separators.', ex: 'CAT → 24267' },
       impossible: { short: 'A = ? … Z = ?', sub: 'secret, no separators', text: 'The alphabet is shifted by a secret number, with no separators. Hints here only show where the letters split within a word.', ex: null }
     },
@@ -921,7 +941,7 @@ const STR = {
     legal: { imprint: 'Mentions légales', privacy: 'Confidentialité', hash: '#fr' },
     book: 'Livre d’énigmes (Amazon, en allemand)',
     settings: { title: 'Réglages', theme: 'Apparence', system: 'Système', light: 'Clair', dark: 'Sombre', themeNote: 'Système : clair ou sombre, selon le réglage de ton téléphone ou de ton ordinateur.', language: 'Langue',
-      haptics: 'Retour haptique', hapticsNote: 'Sur téléphone à chaque touche. Sur Android aussi pour les mots justes et faux.',
+      haptics: 'Vibration', hapticsNote: 'Le téléphone vibre brièvement à chaque touche. Sur Android aussi pour les mots justes et faux.',
       keys: 'Chiffres sur le clavier', keysNote: 'En Easy, Hard et Mirror. Une énigme résolue entièrement sans eux est partagée avec ⭐.',
       count: 'Comptage anonyme', countNote: 'Nous aide à savoir combien de personnes jouent et reviennent. Nous comptons seulement combien de fois une énigme est ouverte, commencée, résolue ou partagée, plus à peu près le temps de résolution et le nombre de jours où tu as joué. Aucun identifiant, aucun cookie, rien sur toi. Désactivé tant que tu n’as pas accepté. Ta série et tes statistiques fonctionnent dans tous les cas.', countGpc: 'Ton navigateur demande aux sites de ne rien collecter (Global Privacy Control ou « Do Not Track »). Nous ne te comptons donc pas.',
       privacy: 'Pas de compte, pas de pub, pas de pistage. Ta progression reste dans ce navigateur. Avec « Emporter ma progression », tu la transfères sur un autre appareil ou dans l’appli de l’écran d’accueil.',
@@ -944,7 +964,7 @@ const STR = {
       title: 'Comment jouer',
       lead: 'Chaque nombre représente une lettre. Déchiffre le code et découvre un fait vrai. Quatre nouveaux chaque jour.',
       sections: [
-        ['Les quatre niveaux', '<ul><li><strong>Easy&nbsp;:</strong> A&nbsp;=&nbsp;1 … Z&nbsp;=&nbsp;26. Chaque nombre a sa propre case.</li><li><strong>Hard&nbsp;:</strong> les mêmes nombres, mais sans séparation. 1 1 peut être K ou AA.</li><li><strong>Mirror&nbsp;:</strong> à l’envers, A&nbsp;=&nbsp;26 … Z&nbsp;=&nbsp;1, sans séparation.</li><li><strong>Impossible&nbsp;:</strong> l’alphabet est décalé d’un nombre secret, sans séparation.</li></ul><p>Les cases indiquent toujours combien de lettres compte un mot. Il n’y a que les 26&nbsp;lettres de A à&nbsp;Z&nbsp;: les accents disparaissent, É devient E et Œ devient OE.</p>'],
+        ['Les quatre niveaux', '<ul><li><strong>Easy&nbsp;:</strong> A&nbsp;=&nbsp;1 … Z&nbsp;=&nbsp;26. Chaque nombre a sa propre case.</li><li><strong>Hard&nbsp;:</strong> les mêmes nombres, mais sans séparation. 11 peut être K ou AA.</li><li><strong>Mirror&nbsp;:</strong> à l’envers, A&nbsp;=&nbsp;26 … Z&nbsp;=&nbsp;1, sans séparation.</li><li><strong>Impossible&nbsp;:</strong> l’alphabet est décalé d’un nombre secret, sans séparation.</li></ul><p>Les cases indiquent toujours combien de lettres compte un mot. Il n’y a que les 26&nbsp;lettres de A à&nbsp;Z&nbsp;: les accents disparaissent, É devient E et Œ devient OE.</p>'],
         ['Écrire et corriger', '<p>Touche une case et écris avec le clavier. Chaque case peut être remplacée séparément. Un mot complet mais faux est entouré de rouge en pointillés. Les mots justes sont surlignés en vert. La flèche passe au mot suivant.</p><p>Sur ordinateur&nbsp;: tape les lettres, utilise les flèches, Entrée pour le mot suivant et Retour arrière pour effacer.</p>'],
         ['Indices, clé, solution', '<p>Tu as trois indices par énigme. Un indice dévoile la case choisie. En Impossible, il montre plutôt où les lettres se séparent dans un mot. Avant d’utiliser un indice, le jeu te demande de confirmer.</p><p>La <strong>clé</strong> affiche les chiffres sur le clavier&nbsp;: gratuite et activée dès le départ en Easy, Hard et Mirror. Tu peux la désactiver, le jeu s’en souvient. Une énigme résolue entièrement sans clé est partagée avec ⭐. Il n’y en a pas en Impossible.</p><p><strong>Révéler</strong> affiche toute la solution. L’énigme ne compte alors pas comme résolue.</p>'],
         ['Vert, jaune, rouge', '<p>Dans ton résultat, chaque carré représente un mot&nbsp;: 🟩 résolu sans aide, 🟨 avec indice ou coupure, 🟥 dévoilé. Jaune une fois, jaune pour toujours. Un petit point sur un mot vert te montre déjà dans l’énigme où tu as eu de l’aide.</p><p>Seuls les niveaux que tu as vraiment déchiffrés sont partagés. Le partage ne révèle jamais la solution.</p>'],
@@ -955,7 +975,7 @@ const STR = {
     },
     rules: {
       easy: { short: 'A = 1 … Z = 26', sub: null, text: 'Chaque nombre représente une lettre : A = 1, B = 2 … Z = 26.', ex: 'CHAT → 3 · 8 · 1 · 20' },
-      hard: { short: 'A = 1 … Z = 26', sub: 'sans séparation', text: 'Les mêmes nombres qu’en Easy, mais sans séparation. Où finit une lettre ? 1 1 peut être K ou AA. Le nombre de cases indique combien il y a de lettres.', ex: 'CHAT → 38120' },
+      hard: { short: 'A = 1 … Z = 26', sub: 'sans séparation', text: 'Les mêmes nombres qu’en Easy, mais sans séparation. Où finit une lettre ? 11 peut être K ou AA. Le nombre de cases indique combien il y a de lettres.', ex: 'CHAT → 38120' },
       mirror: { short: 'A = 26 … Z = 1', sub: 'inversé, sans séparation', text: 'L’alphabet est à l’envers : A = 26, B = 25 … Z = 1. Sans séparation non plus.', ex: 'CHAT → 2419267' },
       impossible: { short: 'A = ? … Z = ?', sub: 'secret, sans séparation', text: 'L’alphabet est décalé d’un nombre secret, sans séparation. Les indices montrent seulement où les lettres se séparent dans un mot.', ex: null }
     },
@@ -1039,7 +1059,7 @@ const STR = {
     legal: { imprint: 'Note legali', privacy: 'Privacy', hash: '#it' },
     book: 'Libro di enigmi (Amazon, in tedesco)',
     settings: { title: 'Impostazioni', theme: 'Tema', system: 'Sistema', light: 'Chiaro', dark: 'Scuro', themeNote: 'Sistema: chiaro o scuro, come impostato sul tuo telefono o computer.', language: 'Lingua',
-      haptics: 'Feedback aptico', hapticsNote: 'Sul telefono a ogni tasto. Su Android anche per parole giuste e sbagliate.',
+      haptics: 'Vibrazione', hapticsNote: 'Il telefono vibra brevemente a ogni tasto. Su Android anche per parole giuste e sbagliate.',
       keys: 'Numeri sulla tastiera', keysNote: 'In Easy, Hard e Mirror. Un enigma risolto del tutto senza di essi viene condiviso con ⭐.',
       count: 'Conteggio anonimo', countNote: 'Ci aiuta a capire quante persone giocano e tornano. Contiamo solo quante volte un enigma viene aperto, iniziato, risolto o condiviso, più all’incirca il tempo di soluzione e in quanti giorni hai giocato. Nessun identificativo, nessun cookie, niente su di te. Disattivato finché non acconsenti. La tua serie e le statistiche funzionano comunque.', countGpc: 'Il tuo browser chiede ai siti di non raccogliere dati (Global Privacy Control o «Do Not Track»), quindi non ti contiamo.',
       privacy: 'Nessun account, nessuna pubblicità, nessun tracciamento. I tuoi progressi restano in questo browser. Con «Porta con te i progressi» li trasferisci su un altro dispositivo o nell’app della schermata Home.',
@@ -1062,7 +1082,7 @@ const STR = {
       title: 'Come si gioca',
       lead: 'Ogni numero sta per una lettera. Decifra il codice e scopri un fatto vero. Quattro nuovi ogni giorno.',
       sections: [
-        ['I quattro livelli', '<ul><li><strong>Easy:</strong> A&nbsp;=&nbsp;1 … Z&nbsp;=&nbsp;26. Ogni numero ha la sua casella.</li><li><strong>Hard:</strong> gli stessi numeri, ma senza divisione. 1 1 può essere K o AA.</li><li><strong>Mirror:</strong> al contrario, A&nbsp;=&nbsp;26 … Z&nbsp;=&nbsp;1, senza divisione.</li><li><strong>Impossible:</strong> l’alfabeto è spostato di un numero segreto, senza divisione.</li></ul><p>Le caselle dicono sempre quante lettere ha una parola. Ci sono solo le 26&nbsp;lettere dalla A alla&nbsp;Z: gli accenti spariscono, È diventa E.</p>'],
+        ['I quattro livelli', '<ul><li><strong>Easy:</strong> A&nbsp;=&nbsp;1 … Z&nbsp;=&nbsp;26. Ogni numero ha la sua casella.</li><li><strong>Hard:</strong> gli stessi numeri, ma senza divisione. 11 può essere K o AA.</li><li><strong>Mirror:</strong> al contrario, A&nbsp;=&nbsp;26 … Z&nbsp;=&nbsp;1, senza divisione.</li><li><strong>Impossible:</strong> l’alfabeto è spostato di un numero segreto, senza divisione.</li></ul><p>Le caselle dicono sempre quante lettere ha una parola. Ci sono solo le 26&nbsp;lettere dalla A alla&nbsp;Z: gli accenti spariscono, È diventa E.</p>'],
         ['Scrivere e correggere', '<p>Tocca una casella e scrivi con la tastiera. Ogni casella si può sovrascrivere da sola. Una parola piena ma sbagliata ha un bordo rosso tratteggiato. Le parole giuste sono evidenziate in verde. La freccia passa alla parola successiva.</p><p>Al computer: scrivi le lettere, usa le frecce, Invio per la parola successiva e Backspace per cancellare.</p>'],
         ['Indizi, chiave, soluzione', '<p>Per ogni enigma hai tre indizi. Un indizio svela la casella scelta. In Impossible mostra invece dove si dividono le lettere in una parola. Prima di usare un indizio, il gioco chiede conferma.</p><p>La <strong>chiave</strong> mostra i numeri sulla tastiera: gratis e attiva fin dall’inizio in Easy, Hard e Mirror. Puoi spegnerla, il gioco se lo ricorda. Un enigma risolto del tutto senza chiave viene condiviso con ⭐. In Impossible non c’è.</p><p><strong>Svela</strong> mostra tutta la soluzione. Allora l’enigma non conta come risolto.</p>'],
         ['Verde, giallo, rosso', '<p>Nel risultato ogni quadratino rappresenta una parola: 🟩 risolta senza aiuti, 🟨 con indizio o divisione, 🟥 svelata. Una volta gialla, resta gialla. Un puntino su una parola verde ti mostra già nell’enigma dove hai avuto aiuto.</p><p>Si condividono solo i livelli che hai davvero decifrato. La condivisione non svela mai la soluzione.</p>'],
@@ -1073,7 +1093,7 @@ const STR = {
     },
     rules: {
       easy: { short: 'A = 1 … Z = 26', sub: null, text: 'Ogni numero sta per una lettera: A = 1, B = 2 … Z = 26.', ex: 'CANE → 3 · 1 · 14 · 5' },
-      hard: { short: 'A = 1 … Z = 26', sub: 'senza divisione', text: 'Gli stessi numeri di Easy, ma senza divisione. Dove finisce una lettera? 1 1 può essere K o AA. Il numero di caselle dice quante lettere ci sono.', ex: 'CANE → 31145' },
+      hard: { short: 'A = 1 … Z = 26', sub: 'senza divisione', text: 'Gli stessi numeri di Easy, ma senza divisione. Dove finisce una lettera? 11 può essere K o AA. Il numero di caselle dice quante lettere ci sono.', ex: 'CANE → 31145' },
       mirror: { short: 'A = 26 … Z = 1', sub: 'inverso, senza divisione', text: 'L’alfabeto va al contrario: A = 26, B = 25 … Z = 1. Anche qui senza divisione.', ex: 'CANE → 24261322' },
       impossible: { short: 'A = ? … Z = ?', sub: 'segreto, senza divisione', text: 'L’alfabeto è spostato di un numero segreto, senza divisione. Qui gli indizi mostrano solo dove si dividono le lettere in una parola.', ex: null }
     },
