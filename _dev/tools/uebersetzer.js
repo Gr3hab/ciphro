@@ -48,21 +48,25 @@
   function decode(text) {
     var lines = text.split('\n'), result = [], runs = [];
     lines.forEach(function (line) {
-      // Bindestrich, Punkt oder Komma direkt zwischen Ziffern trennt Buchstaben, dann trennen Leerzeichen Wörter
-      var compact = /\d[-–.,]\d/.test(line);
+      // Leerzeichen um Komma, Strichpunkt, Bindestrich oder Punkt zählen nicht: „8, 1, 21“ ist dasselbe wie „8,1,21“
+      line = line.replace(/\s*([-–.,;])\s*/g, '$1');
+      // Steht ein solches Zeichen zwischen Ziffern, trennt es Buchstaben, und Leerzeichen trennen Wörter
+      var compact = /\d[-–.,;]\d/.test(line);
       var words = compact ? line.split(/\s*[\/|]\s*|\s+/) : line.split(/\s*[\/|]\s*|\s{2,}/);
       var outWords = [];
       words.forEach(function (w) {
         var tokens = w.split(compact ? /[-–.,;]+/ : /[\s,;.\-–]+/).filter(function (t) { return t !== ''; });
         if (!tokens.length) return;
+        // Ein Wort aus nur einer Ziffernfolge ist ohne Trennung geschrieben: „11“ kann K sein oder AA
+        var alone = tokens.length === 1;
         var letters = tokens.map(function (t) {
           if (!/^\d+$/.test(t)) return '?';
-          var v = +t;
-          if (t.length <= 2 && v >= 1 && v <= 26) return dec(v);
-          var count = countSplits(t);
+          var v = +t, single = t.length <= 2 && v >= 1 && v <= 26;
+          var count = single && !alone ? 1 : countSplits(t);
+          if (count > 1) runs.push({ digits: t, count: count });
+          if (single) return dec(v);
           if (count === 0) return '?';
           if (count === 1) return splits(t)[0].map(dec).join('');
-          runs.push({ digits: t, count: count });
           return '[' + t + ']';
         });
         outWords.push(letters.join(''));

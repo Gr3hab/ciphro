@@ -201,6 +201,17 @@ test('Übersetzer: Zahlen ↔ Buchstaben, Lesarten ohne Trennung, Spiegel, Versc
   for (const w of ['HUND', 'HBAND', 'HBKDD', 'HUADD', 'HBAADD']) assert.ok(r.includes(w), w);
   await page.fill('#ub-ein', '27');
   assert.equal(await out(), 'BG', 'eindeutig: 2 und 7');
+  // Eine Zahl allein: Buchstabe, aber auch die andere Lesart (11 kann K sein oder AA)
+  await page.fill('#ub-ein', '11');
+  assert.equal(await out(), 'K');
+  assert.match(await page.textContent('#ub-lesarten'), /11: K · AA/);
+  await page.fill('#ub-ein', '8-21-14-4 11');
+  assert.equal(await out(), 'HUND K');
+  // Leerzeichen nach dem Komma ändern nichts
+  await page.fill('#ub-ein', '8,21,14,4 / 8, 1, 21, 19');
+  assert.equal(await out(), 'HUND HAUS');
+  await page.fill('#ub-ein', '8 - 21 - 14 - 4');
+  assert.equal(await out(), 'HUND');
   // Richtung wechseln: Ergebnis wird zur Eingabe
   await page.fill('#ub-ein', '8 21 14 4');
   await page.check('input[name="dir"][value="txt"]');
