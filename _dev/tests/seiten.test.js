@@ -239,6 +239,18 @@ test('Übersetzer: Zahlen ↔ Buchstaben, Lesarten ohne Trennung, Spiegel, Versc
   await page.check('input[name="dir"][value="num"]');
   assert.equal(await out(), 'A B C');
   await page.check('input[name="dir"][value="txt"]');
+  await page.fill('#ub-ein', 'I AM');
+  assert.equal(await out(), '9 1-13');
+  await page.selectOption('#ub-sep', 'none');
+  await page.fill('#ub-ein', 'AA AB');
+  assert.equal(await out(), '11 / 12');
+  await page.check('input[name="dir"][value="num"]');
+  assert.equal(await out(), 'K L');
+  assert.match(await page.textContent('#ub-lesarten'), /11: K · AA[\s\S]*12: L · AB/);
+  await page.check('input[name="dir"][value="txt"]');
+  await page.fill('#ub-ein', 'HUND HAUS');
+  assert.equal(await out(), '821144 812119');
+  await page.selectOption('#ub-sep', 'dash');
   await page.fill('#ub-ein', 'Bär Straße Café');
   await page.click('#ub-kopieren');
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), '2-1-5-18 19-20-18-1-19-19-5 3-1-6-5');
