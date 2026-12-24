@@ -239,12 +239,12 @@ test('Sprachseiten de/, en/, fr/, it/: das Spiel direkt in ihrer Sprache, Adress
   // Startseite wählt weiterhin selbst: Browser Englisch → Englisch, Titel passt dazu
   const home = await openPage(env, { store: { ...SEEN }, locale: 'en-GB' });
   assert.equal(await home.getAttribute('html', 'lang'), 'en');
-  assert.equal(await home.title(), 'CIPHRO · Daily number puzzle: crack the code, reveal the fact');
+  assert.equal(await home.title(), 'CIPHRO · Daily cipher puzzle: crack the number code, reveal the fact');
   assert.equal(await home.evaluate(() => location.pathname + location.search), '/');
   await home.context().close();
 });
 
-test('Suchmaschinen: canonical, hreflang, Beschreibung, lesbarer Text ohne JavaScript, Sitemap, robots.txt, 404, IndexNow', () => {
+test('Suchmaschinen: canonical, hreflang, Beschreibung, lesbarer Text ohne JavaScript, robots.txt, 404, IndexNow', () => {
   const root = path.join(__dirname, '..', '..');
   const read = f => fs.readFileSync(path.join(root, f), 'utf8');
   const SITE = 'https://ciphro.eu/';
@@ -270,20 +270,26 @@ test('Suchmaschinen: canonical, hreflang, Beschreibung, lesbarer Text ohne JavaS
     assert.match(nojs, /<h2>[^<]+<\/h2>/, f);
     assert.match(nojs, /A&nbsp;=&nbsp;1/, f);
     for (const [hl, u] of want.slice(0, 4)) assert.ok(nojs.includes(`href="${u}" hreflang="${hl}"`), f + ' Link ' + hl);
-    // Name der Website (Google) nur auf der Startseite
+    // Links zu Archiv, Fakten, Übersetzer und Büchern, damit Suchmaschinen sie auch ohne JavaScript finden
+    assert.match(nojs, /<p class="more">(<a href="https:\/\/ciphro\.eu\/[^"]+\/"( hreflang="de")?>[^<]+<\/a>( · )?){4}<\/p>/, f);
+    // Name der Website und wer dahintersteht (Google) nur auf der Startseite
     const ld = [...s.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(m => JSON.parse(m[1]));
     if (l) assert.equal(ld.length, 0, f);
-    else assert.deepEqual([ld.length, ld[0]['@type'], ld[0].name, ld[0].url], [1, 'WebSite', 'CIPHRO', SITE]);
+    else {
+      assert.deepEqual([ld.length, ld[0]['@type'], ld[0].name, ld[0].url], [2, 'WebSite', 'CIPHRO', SITE]);
+      assert.deepEqual([ld[1]['@type'], ld[1].name, ld[1].logo, ld[1].sameAs], ['Organization', 'CIPHRO', SITE + 'icon-512.png', ['https://www.instagram.com/ciphro.eu/', 'https://www.tiktok.com/@ciphro.eu']]);
+    }
+    // „Bitte hochkant halten“ schon vor dem Start in der Sprache der Seite
+    if (l) assert.match(s, new RegExp(`<strong id="rotateTitle">${require('../tools/sprachseiten.js').T[l].rotate[0]}</strong>`), f);
   }
   // Sprachen sprechen ihre Sprache
   assert.match(read('fr/index.html'), /<title>CIPHRO · Énigme chiffrée du jour/);
-  assert.match(read('it/index.html'), /<title>CIPHRO · Rompicapo numerico del giorno/);
-  assert.match(read('en/index.html'), /<title>CIPHRO · Daily number puzzle/);
-  assert.match(read('de/index.html'), /<title>CIPHRO · Tägliches Zahlenrätsel/);
-  // Sitemap: alle fünf Adressen, jede mit allen Sprachfassungen
+  assert.match(read('it/index.html'), /<title>CIPHRO · Enigma del giorno/);
+  assert.match(read('en/index.html'), /<title>CIPHRO · Daily cipher puzzle/);
+  assert.match(read('de/index.html'), /<title>CIPHRO · Rätsel des Tages/);
+  // Sitemap: beginnt mit den fünf Spielseiten (der Rest: tests/seiten.test.js)
   const sm = read('sitemap.xml');
-  assert.deepEqual([...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]), [SITE, ...L.map(l => SITE + l + '/')]);
-  assert.equal((sm.match(/<xhtml:link rel="alternate"/g) || []).length, 5 * 5);
+  assert.deepEqual([...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]).slice(0, 5), [SITE, ...L.map(l => SITE + l + '/')]);
   assert.match(read('robots.txt'), /^User-agent: \*$/m);
   assert.match(read('robots.txt'), /^Sitemap: https:\/\/ciphro\.eu\/sitemap\.xml$/m);
   assert.doesNotMatch(read('robots.txt'), /^Disallow: \/$/m);
@@ -295,9 +301,16 @@ test('Suchmaschinen: canonical, hreflang, Beschreibung, lesbarer Text ohne JavaS
   const key = fs.readdirSync(root).find(f => /^[0-9a-f]{32}\.txt$/.test(f));
   assert.ok(key, 'IndexNow-Schlüsseldatei fehlt');
   assert.equal(read(key), key.slice(0, 32));
-  const wf = read('.github/workflows/indexnow.yml');
-  assert.ok(wf.includes(`"key":"${key.slice(0, 32)}"`) && wf.includes(`https://ciphro.eu/${key}`), 'Ablauf nutzt anderen Schlüssel');
-  for (const [, u] of want) assert.ok(wf.includes(`"${u}"`), 'IndexNow meldet ' + u);
+  const IN = require('../tools/indexnow.js');
+  assert.equal(IN.key(), key.slice(0, 32));
+  assert.deepEqual(IN.urlsForFiles(['index.html', 'de/raetsel/3/index.html', '404.html', 'sitemap.xml']), [SITE, SITE + 'de/raetsel/3/']);
+  assert.deepEqual(IN.urlsForFiles(['fakten.js']).sort(), want.map(w => w[1]).sort());
+  for (const w of ['indexnow.yml', 'archiv.yml']) assert.match(read('.github/workflows/' + w), /node _dev\/tools\/indexnow\.js/, w + ' meldet an IndexNow');
+  // Archiv: täglich nach Ende des Tages in UTC−12, schreibt nur die erzeugten Seiten
+  const ar = read('.github/workflows/archiv.yml');
+  assert.match(ar, /cron: '17 12 \* \* \*'/);
+  assert.match(ar, /node _dev\/tools\/seiten\.js/);
+  assert.match(ar, /git add -A -- de en fr it sitemap\.xml/);
 });
 
 test('Französisch und Italienisch: Einstieg über fr/ und it/, eigene Tastatur, Akzente nur im Fakt, Spielstand je Sprache, Teilen', async () => {
@@ -1118,7 +1131,7 @@ test('Ab #9 nur 26 Buchstaben: Tastatur ohne Ä Ö Ü ß, Sätze ohne Umlaute; d
   assert.match(help, /Es gibt nur die 26 Buchstaben A bis Z, keine Umlaute und kein ß\./);
   assert.doesNotMatch(help, /27/);
   assert.match(await page.textContent('#helpBody .eyebrow'), /^Das tägliche Zahlenrätsel$/, 'deutsche Anleitung ohne englischen Spruch');
-  assert.equal(await page.title(), 'CIPHRO · Tägliches Zahlenrätsel: Knacke den Code, entdecke den Fakt');
+  assert.equal(await page.title(), 'CIPHRO · Rätsel des Tages: Zahlencode knacken, Fakt entdecken');
   await page.keyboard.press('Escape');
   noErrors(page);
   await page.context().close();
@@ -1474,10 +1487,11 @@ test('Impressum und Datenschutz: aus den Einstellungen erreichbar, in allen vier
   const DE = [['Impressum', 'impressum.html'], ['Datenschutz', 'datenschutz.html']];
   assert.ok(await page.isVisible('#startCard .legal a[href="impressum.html"]'));
   assert.deepEqual(await legal('#startCard'), DE);
-  // Darüber unsere Kanäle und das Buch: einfache Links in einem neuen Tab, ohne mitgeschickte Herkunft
+  // Darüber unsere Kanäle (einfache Links in einem neuen Tab, ohne mitgeschickte Herkunft) und unsere eigenen Seiten
   const follow = sel => page.$$eval(sel + ' .follow a', as => as.map(a => [a.textContent, a.getAttribute('href'), a.target, a.rel]));
-  const FOLLOW = [['Instagram', 'https://www.instagram.com/ciphro.eu/'], ['TikTok', 'https://www.tiktok.com/@ciphro.eu'], ['Rätselbuch (Amazon)', 'https://amzn.eu/d/0ij969YA']]
-    .map(x => [...x, '_blank', 'noopener noreferrer']);
+  const FOLLOW = [['Instagram', 'https://www.instagram.com/ciphro.eu/', '_blank', 'noopener noreferrer'], ['TikTok', 'https://www.tiktok.com/@ciphro.eu', '_blank', 'noopener noreferrer'],
+    ['Rätselbücher', 'de/buecher/', '', ''], ['Fakten-Archiv', 'de/fakten/', '', ''], ['Zahlen in Buchstaben', 'de/zahlen-in-buchstaben/', '', '']];
+  for (const [, href] of FOLLOW.slice(2)) assert.ok(fs.existsSync(path.join(__dirname, '..', '..', href, 'index.html')), href);
   assert.deepEqual(await follow('#startCard'), FOLLOW);
   assert.ok(await page.isVisible('#startCard .follow a[href^="https://www.instagram.com/"]'));
   await page.click('#startBtn');
@@ -1502,7 +1516,7 @@ test('Impressum und Datenschutz: aus den Einstellungen erreichbar, in allen vier
   await page.click('main a[href="datenschutz.html"]');
   await page.waitForURL(/datenschutz\.html$/);
   const ds = (await page.textContent('main')).replace(/\s+/g, ' ');
-  for (const t of ['Spielstand mitnehmen', 'Deine Antwort zum anonymen Zählen ist nicht dabei', 'Links zu Quellen, Instagram, TikTok und Amazon', 'Wir binden nichts davon ein', 'keine Cookies', 'GitHub, Inc.', 'Datenschutzbehörde', 'Websitedaten von ciphro.eu löschen', 'nach dem #-Zeichen', 'Wie lange: bis du sie löschst', 'gemeinsam verantwortlich (Art. 26 DSGVO)', 'Ervin Curic, Reisenbauer-Ring 6/3/12, 2351 Wiener Neudorf', 'Wenn du uns schreibst', 'Cloudflare Email Routing', 'kein Profiling']) assert.ok(ds.includes(t), t);
+  for (const t of ['Spielstand mitnehmen', 'Deine Antwort zum anonymen Zählen ist nicht dabei', 'Links zu Quellen, Instagram, TikTok und Amazon', 'Wir binden nichts davon ein', 'Der Übersetzer rechnet nur in deinem Browser', 'keine Cookies', 'GitHub, Inc.', 'Datenschutzbehörde', 'Websitedaten von ciphro.eu löschen', 'nach dem #-Zeichen', 'Wie lange: bis du sie löschst', 'gemeinsam verantwortlich (Art. 26 DSGVO)', 'Ervin Curic, Reisenbauer-Ring 6/3/12, 2351 Wiener Neudorf', 'Wenn du uns schreibst', 'Cloudflare Email Routing', 'kein Profiling']) assert.ok(ds.includes(t), t);
   assert.equal(await page.locator('#en a[href^="mailto:"]').first().getAttribute('href'), 'mailto:contact@ciphro.eu');
   assert.equal(await page.locator('#fr a[href^="mailto:"]').first().getAttribute('href'), 'mailto:contact@ciphro.eu');
   assert.equal(await page.locator('#it a[href^="mailto:"]').first().getAttribute('href'), 'mailto:contatto@ciphro.eu');
@@ -1517,8 +1531,16 @@ test('Impressum und Datenschutz: aus den Einstellungen erreichbar, in allen vier
   await page.click('#settingsBtn');
   assert.deepEqual(await page.$$eval('#settingsBody .legal a', as => as.map(a => [a.textContent, a.getAttribute('href')])),
     [['Legal notice', 'impressum.html#en'], ['Privacy', 'datenschutz.html#en']]);
-  // Das Buch gibt es nur auf Deutsch: Das steht dabei
-  assert.deepEqual(await page.$eval('#settingsBody .follow a[href*="amzn"]', a => [a.textContent, a.hreflang]), ['Puzzle book (Amazon, German)', 'de']);
+  // Die Bücher gibt es nur auf Deutsch: Das steht dabei. Fakten und Übersetzer in der Sprache des Spiels
+  assert.deepEqual(await page.$$eval('#settingsBody .follow a:not([target])', as => as.map(a => [a.textContent, a.getAttribute('href'), a.hreflang])),
+    [['Puzzle books (German)', 'de/buecher/', 'de'], ['Fact archive', 'en/facts/', ''], ['Numbers to letters', 'en/numbers-to-letters/', '']]);
+  // Vom Spiel ins Fakten-Archiv und zurück
+  await page.click('#settingsBody .follow a[href="en/facts/"]');
+  await page.waitForURL(/\/en\/facts\/$/);
+  assert.equal((await page.textContent('h1')).trim(), 'Fact archive');
+  await page.click('.top .btn');
+  await page.waitForFunction(() => document.querySelector('#issue') && document.querySelector('#issue').textContent);
+  assert.equal(await page.getAttribute('html', 'lang'), 'en');
   await page.context().close();
   // Kleines Handy, dunkel: nichts ragt seitlich hinaus, Seiten laden ohne Fehler
   for (const f of ['impressum.html', 'datenschutz.html']) {
@@ -1539,7 +1561,7 @@ test('Impressum und Datenschutz: aus den Einstellungen erreichbar, in allen vier
   }
   // Keine Skripte, Stylesheets, Bilder oder Schriften von fremden Servern auf irgendeiner Seite
   const root = path.join(__dirname, '..', '..');
-  for (const f of ['index.html', 'de/index.html', 'en/index.html', 'fr/index.html', 'it/index.html', 'impressum.html', 'datenschutz.html', 'recht.css', '404.html']) {
+  for (const f of ['index.html', 'de/index.html', 'en/index.html', 'fr/index.html', 'it/index.html', 'impressum.html', 'datenschutz.html', 'recht.css', 'inhalt.css', '404.html']) {
     const src = fs.readFileSync(path.join(root, f), 'utf8');
     const ext = [...src.matchAll(/(?:<script[^>]+src|<link[^>]+href|<img[^>]+src|url\()\s*=?\s*["']?(https?:)?\/\/[^"')\s]*/gi)];
     // Erlaubt: Verweise der Seite auf sich selbst (canonical, Sprachfassungen) – das lädt nichts

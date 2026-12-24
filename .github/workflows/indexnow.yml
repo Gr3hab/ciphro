@@ -1,7 +1,8 @@
 # Meldet Bing (und damit auch Yahoo, DuckDuckGo und Ecosia, die Bing-Ergebnisse nutzen) sowie den anderen
 # IndexNow-Suchmaschinen, dass sich ciphro.eu geändert hat. Google nimmt an IndexNow nicht teil, dafür gibt es
 # die Sitemap und die Search Console.
-# Läuft nach jeder Änderung an den Seiten auf main, wartet kurz, bis GitHub Pages veröffentlicht hat.
+# Läuft nach jeder Änderung an den Seiten auf main, wartet kurz, bis GitHub Pages veröffentlicht hat, und meldet die
+# geänderten Seiten (von Hand gestartet: alle Seiten aus sitemap.xml). Die neuen Tagesseiten meldet .github/workflows/archiv.yml.
 # Der Schlüssel ist öffentlich (Datei 429c7c453d1a43bf04709429a27f98b6.txt im Hauptordner), das ist so vorgesehen.
 name: IndexNow
 
@@ -27,6 +28,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Auf die Veröffentlichung warten
         run: |
           for i in $(seq 1 30); do
@@ -36,9 +43,10 @@ jobs:
           sleep 60
       - name: Adressen an IndexNow schicken
         run: |
-          code=$(curl -sS -o antwort.txt -w '%{http_code}' -X POST https://api.indexnow.org/indexnow \
-            -H 'Content-Type: application/json; charset=utf-8' \
-            -d '{"host":"ciphro.eu","key":"429c7c453d1a43bf04709429a27f98b6","keyLocation":"https://ciphro.eu/429c7c453d1a43bf04709429a27f98b6.txt","urlList":["https://ciphro.eu/","https://ciphro.eu/de/","https://ciphro.eu/en/","https://ciphro.eu/fr/","https://ciphro.eu/it/"]}')
-          echo "IndexNow-Antwort: $code" | tee -a "$GITHUB_STEP_SUMMARY"
-          cat antwort.txt || true
-          case "$code" in 200|202) ;; *) exit 1 ;; esac
+          before="${{ github.event.before }}"
+          if [ "${{ github.event_name }}" = "push" ] && [ -n "$before" ] && git cat-file -e "$before" 2>/dev/null; then
+            git diff --name-only "$before" "${{ github.sha }}" > "$RUNNER_TEMP/geaendert.txt"
+            node _dev/tools/indexnow.js --dateien "$RUNNER_TEMP/geaendert.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            node _dev/tools/indexnow.js --alle | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
