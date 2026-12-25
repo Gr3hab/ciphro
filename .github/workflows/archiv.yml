@@ -54,7 +54,8 @@ jobs:
       - name: Auf die Veröffentlichung warten
         if: steps.speichern.outputs.neu == '1'
         run: |
-          u=$(grep -m1 -E '/de/raetsel/[0-9]+/$' "$RUNNER_TEMP/neu.txt" || head -n 1 "$RUNNER_TEMP/neu.txt")
+          # Auf die neueste Tagesseite warten: Ältere gibt es schon (die bekommen nur den Link „weiter“ dazu)
+          u=$( (grep -E '/de/raetsel/[0-9]+/$' "$RUNNER_TEMP/neu.txt" || head -n 1 "$RUNNER_TEMP/neu.txt") | sort -V | tail -n 1)
           for i in $(seq 1 40); do
             if curl -fsS -o /dev/null "$u"; then echo "Online: $u" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
             sleep 15

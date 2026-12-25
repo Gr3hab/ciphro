@@ -311,6 +311,7 @@ test('Suchmaschinen: canonical, hreflang, Beschreibung, lesbarer Text ohne JavaS
   assert.match(ar, /cron: '17 12 \* \* \*'/);
   assert.match(ar, /node _dev\/tools\/seiten\.js/);
   assert.match(ar, /git add -A -- de en fr it sitemap\.xml/);
+  assert.match(ar, /sort -V \| tail -n 1/, 'wartet auf die neueste Tagesseite, nicht auf eine alte');
 });
 
 test('Französisch und Italienisch: Einstieg über fr/ und it/, eigene Tastatur, Akzente nur im Fakt, Spielstand je Sprache, Teilen', async () => {
@@ -619,9 +620,9 @@ test('Stern: Einstellung „Zahlen auf der Tastatur“, ältere Spielstände ohn
   // Einstellungen: Schalter zeigt den Stand und stellt ihn um
   await page.click('#tab-easy');
   await page.click('#settingsBtn');
-  assert.match(await page.textContent('#settingsBody'), /Zahlen auf der Tastatur\s*Bei Easy, Hard und Mirror\. Wer ein Rätsel ganz ohne sie knackt, bekommt beim Teilen einen ⭐\./);
+  assert.match(await page.textContent('#settingsBody'), /Zahlen auf der Tastatur\s*AnAus\s*Bei Easy, Hard und Mirror\. Wer ein Rätsel ganz ohne sie knackt, bekommt beim Teilen einen ⭐\./);
   assert.equal(await page.isChecked('#keysToggle'), false);
-  await page.check('#keysToggle');
+  await page.click('label:has(#keysToggle)');
   assert.equal((await store(page)).easyKey, true);
   await closeSettings(page);
   await page.click('#startBtn');
@@ -629,7 +630,7 @@ test('Stern: Einstellung „Zahlen auf der Tastatur“, ältere Spielstände ohn
   assert.equal((await state(page, K4, 'easy')).keySeen, true);
   // Mitten im Rätsel in den Einstellungen ausschalten: Tastatur ohne Zahlen, Stern gibt es erst beim nächsten Rätsel
   await page.click('#settingsBtn');
-  await page.uncheck('#keysToggle');
+  await page.click('label:has(#keysToggleOff)');
   await closeSettings(page);
   assert.equal(await page.textContent('#kb .k[data-k="H"] i'), '');
   assert.equal(await page.getAttribute('#keyBtn', 'aria-pressed'), 'false');
@@ -640,13 +641,13 @@ test('Stern: Einstellung „Zahlen auf der Tastatur“, ältere Spielstände ohn
   const p2 = await openPage(env, { store: { ...SEEN, easyKey: false } });
   await p2.click('#startBtn');
   await p2.click('#settingsBtn');
-  await p2.check('#keysToggle');
+  await p2.click('label:has(#keysToggle)');
   assert.equal((await state(p2, K4, 'easy')).keySeen, false, 'solange die Einstellungen offen sind, ist nichts zu sehen');
-  await p2.uncheck('#keysToggle');
+  await p2.click('label:has(#keysToggleOff)');
   await closeSettings(p2);
   assert.equal((await state(p2, K4, 'easy')).keySeen, false, 'versehentlich an und wieder aus kostet den Stern nicht');
   await p2.click('#settingsBtn');
-  await p2.check('#keysToggle');
+  await p2.click('label:has(#keysToggle)');
   await closeSettings(p2);
   assert.equal(await p2.textContent('#kb .k[data-k="H"] i'), '8');
   assert.equal((await state(p2, K4, 'easy')).keySeen, true);
@@ -1739,6 +1740,8 @@ async function onCiphro(opt = {}) {
   return { page, got };
 }
 const settle = page => page.waitForTimeout(300);
+// Gleichzeitig abgeschickte Meldungen kommen in beliebiger Reihenfolge an: Es zählt, was gemeldet wird, nicht in welcher Folge
+const gleicheMeldungen = (ist, soll, text) => { const sorted = x => x.map(y => JSON.stringify(y)).sort(); assert.deepEqual(sorted(ist), sorted(soll), text); };
 
 test('Zähler: ohne Zustimmung keine einzige Anfrage, nach „Ja“ nur Ereignis, Sprache, Stufe, Archiv und grobe Gruppen', async () => {
   const { page, got } = await onCiphro();
@@ -1755,7 +1758,7 @@ test('Zähler: ohne Zustimmung keine einzige Anfrage, nach „Ja“ nur Ereignis
   assert.equal((await store(page)).countV, 2);
   assert.equal(await page.isVisible('#result .consent'), false, 'nach der Antwort nicht mehr gefragt');
   await settle(page);
-  assert.deepEqual(got.map(g => [g.e, g.l, g.m, g.a, g.w]), [
+  gleicheMeldungen(got.map(g => [g.e, g.l, g.m, g.a, g.w]), [
     ['aufruf', 'de', '', 0, undefined], ['spieler', 'de', '', 0, undefined], ['tage', 'de', '', 0, '1'], ['serie', 'de', '', 0, '1'],
     ['start', 'de', 'easy', 0, undefined], ['geloest', 'de', 'easy', 0, undefined], ['dauer', 'de', 'easy', 0, '<1']
   ], 'das erste fertige Rätsel wird erst nach ausdrücklichem Ja nachgemeldet, Tage, Serie und Dauer nur als Gruppe');
@@ -1765,7 +1768,7 @@ test('Zähler: ohne Zustimmung keine einzige Anfrage, nach „Ja“ nur Ereignis
   await page.reload();
   await page.waitForFunction(() => document.querySelector('#issue') && document.querySelector('#issue').textContent);
   await settle(page);
-  assert.deepEqual(got.map(g => [g.e, g.l, g.m, g.a]).slice(7), [['geteilt', 'de', '', 0], ['start', 'de', 'hard', 0], ['aufruf', 'de', '', 0]],
+  gleicheMeldungen(got.map(g => [g.e, g.l, g.m, g.a]).slice(7), [['geteilt', 'de', '', 0], ['start', 'de', 'hard', 0], ['aufruf', 'de', '', 0]],
     'zweite Stufe am selben Tag zählt nicht noch einmal als Spieler (und nicht noch einmal Tage und Serie)');
   got.forEach(g => {
     assert.deepEqual(Object.keys(g).sort(), ['tage', 'serie', 'dauer'].includes(g.e) ? ['a', 'e', 'l', 'm', 'origin', 'w'] : ['a', 'e', 'l', 'm', 'origin']);
@@ -1782,7 +1785,7 @@ test('Zähler: Wiederkommen – Spieltage und Serie beim ersten Start des Tages,
   await page.clock.fastForward(130000);
   for (const w of solution(19, 'de', 'easy')) await typeWord(page, w);
   await settle(page);
-  assert.deepEqual(got.map(g => [g.e, g.m, g.w]), [
+  gleicheMeldungen(got.map(g => [g.e, g.m, g.w]), [
     ['aufruf', '', undefined], ['spieler', '', undefined], ['tage', '', '2-3'], ['serie', '', '2-3'], ['start', 'easy', undefined], ['geloest', 'easy', undefined], ['dauer', 'easy', '1-3']
   ]);
   assert.equal(await page.isVisible('#result .consent'), false, 'Version 2 wird nicht noch einmal gefragt');
@@ -1793,7 +1796,7 @@ test('Zähler: Wiederkommen – Spieltage und Serie beim ersten Start des Tages,
   await page.click('#startBtn');
   for (const w of solution(5, 'de', 'easy')) await typeWord(page, w);
   await settle(page);
-  assert.deepEqual(got.map(g => [g.e, g.a]), [['aufruf', 1], ['spieler', 1], ['start', 1], ['geloest', 1]]);
+  gleicheMeldungen(got.map(g => [g.e, g.a]), [['aufruf', 1], ['spieler', 1], ['start', 1], ['geloest', 1]]);
   await page.context().close();
 });
 
@@ -1802,12 +1805,12 @@ test('Zähler: Wer früher Ja gesagt hat, wird einmal neu gefragt; bis dahin nur
   await a.page.click('#startBtn');
   for (const w of solution(19, 'de', 'easy')) await typeWord(a.page, w);
   await settle(a.page);
-  assert.deepEqual(a.got.map(g => g.e), ['aufruf', 'spieler', 'start', 'geloest'], 'altes Ja gilt weiter, aber ohne Gruppen');
+  gleicheMeldungen(a.got.map(g => g.e), ['aufruf', 'spieler', 'start', 'geloest'], 'altes Ja gilt weiter, aber ohne Gruppen');
   assert.ok(await a.page.isVisible('#result .consent'), 'einmal neu gefragt');
   assert.match(await a.page.textContent('#result .consent'), /wie lange und an wie vielen Tagen/);
   await a.page.click('[data-act="countYes"]');
   await settle(a.page);
-  assert.deepEqual(a.got.map(g => [g.e, g.w]).slice(4), [['tage', '1'], ['serie', '1'], ['dauer', '<1']], 'nur die Gruppen nachgemeldet, nichts doppelt');
+  gleicheMeldungen(a.got.map(g => [g.e, g.w]).slice(4), [['tage', '1'], ['serie', '1'], ['dauer', '<1']], 'nur die Gruppen nachgemeldet, nichts doppelt');
   assert.equal((await store(a.page)).countV, 2);
   assert.equal(await a.page.isVisible('#result .consent'), false);
   await a.page.context().close();
@@ -1826,7 +1829,7 @@ test('Zähler: Wer früher Ja gesagt hat, wird einmal neu gefragt; bis dahin nur
   // Schalter in den Einstellungen setzt die neue Fassung
   await b.page.click('#settingsBtn');
   assert.match(await b.page.textContent('#settingsBody'), /wie viele spielen und wiederkommen/);
-  await b.page.click('#countToggle');
+  await b.page.click('label:has(#countToggle)');
   assert.deepEqual([(await store(b.page)).count, (await store(b.page)).countV], [true, 2]);
   await b.page.context().close();
 });
@@ -1844,19 +1847,19 @@ test('Zähler: „Nein“, Einstellungen, Global Privacy Control und andere Adre
   assert.deepEqual(a.got, []);
   await a.page.click('#settingsBtn');
   assert.equal(await a.page.isChecked('#countToggle'), false);
-  await a.page.click('#countToggle');
+  await a.page.click('label:has(#countToggle)');
   assert.equal((await store(a.page)).count, true);
   await a.page.click('#settingsDlg [data-close]');
   await a.page.click('#result [data-act="share"]');
   await settle(a.page);
-  assert.deepEqual(a.got.map(g => g.e), ['geteilt']);
+  gleicheMeldungen(a.got.map(g => g.e), ['geteilt']);
   await a.page.click('#settingsBtn');
-  await a.page.click('#countToggle');
+  await a.page.click('label:has(#countToggleOff)');
   assert.equal((await store(a.page)).count, false, 'Widerruf im Browser gespeichert');
   await a.page.click('#settingsDlg [data-close]');
   await a.page.click('#result [data-act="share"]');
   await settle(a.page);
-  assert.deepEqual(a.got.map(g => g.e), ['geteilt'], 'nach Widerruf keine weiteren Meldungen');
+  gleicheMeldungen(a.got.map(g => g.e), ['geteilt'], 'nach Widerruf keine weiteren Meldungen');
   await a.page.context().close();
   // Global Privacy Control: keine Frage, Schalter gesperrt, nichts gemeldet (auch nicht mit früherem Ja)
   const b = await onCiphro({ store: { ...SEEN, count: true }, init: () => Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true }) });
@@ -1867,6 +1870,8 @@ test('Zähler: „Nein“, Einstellungen, Global Privacy Control und andere Adre
   assert.deepEqual(b.got, []);
   await b.page.click('#settingsBtn');
   assert.equal(await b.page.isDisabled('#countToggle'), true);
+  assert.equal(await b.page.isDisabled('#countToggleOff'), true);
+  assert.equal(await b.page.isChecked('#countToggleOff'), true);
   assert.match(await b.page.textContent('#settingsBody'), /Global Privacy Control oder „Do Not Track“/);
   await b.page.context().close();
   // Do Not Track ebenso: auch ein altes Ja im Browser wird von der Browsereinstellung überstimmt.
