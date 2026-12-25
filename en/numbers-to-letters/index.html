@@ -26,7 +26,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon.png">
 <script>try { var t = (JSON.parse(localStorage.getItem('numfact.v2') || '{}') || {}).theme; if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
-<link rel="stylesheet" href="/inhalt.css?v=1">
+<link rel="stylesheet" href="/inhalt.css?v=2">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"CIPHRO","item":"https://ciphro.eu/en/"},{"@type":"ListItem","position":2,"name":"Numbers to letters","item":"https://ciphro.eu/en/numbers-to-letters/"}]}</script>
 </head>
 <body>
@@ -42,23 +42,27 @@
 <noscript><p>The converter needs JavaScript.</p></noscript>
 <div id="ub-werkzeuge" hidden>
   <div class="seg" role="radiogroup" aria-label="Direction">
-    <label><input type="radio" name="dir" value="num" checked><span>Numbers → letters</span></label>
-    <label><input type="radio" name="dir" value="txt"><span>Letters → numbers</span></label>
+    <label><input type="radio" name="dir" value="num" checked><span>Numbers → letters</span></label>
+    <label><input type="radio" name="dir" value="txt"><span>Letters → numbers</span></label>
   </div>
   <label class="lbl" id="ub-label" for="ub-ein">Your numbers</label>
-  <textarea id="ub-ein" rows="3" spellcheck="false" autocapitalize="characters">3 9 16 8 18 15</textarea>
-  <p class="hint" id="ub-hinweis">Separate numbers with spaces, commas or dashes. Separate words with a slash /, or with a space if you use dashes.</p>
-  <p class="lbl"><strong>Result</strong></p>
-  <div class="outbox"><output class="out" id="ub-aus" for="ub-ein" aria-live="polite"></output><button class="btn ghost" type="button" id="ub-kopieren">Copy</button></div>
+  <textarea id="ub-ein" rows="1" spellcheck="false" autocapitalize="characters">3 9 16 8 18 15</textarea>
+  <p class="hint" id="ub-hinweis">Separate numbers with spaces, commas or dashes. Separate words with a slash /, or with a space if you use dashes.</p>
+  <p class="lbl">Result</p>
+  <output class="out" id="ub-aus" for="ub-ein" aria-live="polite"></output>
+  <button class="btn ghost" type="button" id="ub-kopieren">Copy</button>
   <div class="readings" id="ub-lesarten" aria-live="polite"></div>
   <details class="opts">
     <summary>Settings</summary>
     <fieldset><legend>Alphabet</legend>
-      <label class="radio"><input type="radio" name="alpha" value="n" checked> normal: A&nbsp;=&nbsp;1&nbsp;… Z&nbsp;=&nbsp;26</label>
-      <label class="radio"><input type="radio" name="alpha" value="m"> reversed: A&nbsp;=&nbsp;26&nbsp;… Z&nbsp;=&nbsp;1</label>
+      <div class="seg">
+        <label><input type="radio" name="alpha" value="n" checked><span>normal: A&nbsp;=&nbsp;1&nbsp;… Z&nbsp;=&nbsp;26</span></label>
+        <label><input type="radio" name="alpha" value="m"><span>reversed: A&nbsp;=&nbsp;26&nbsp;… Z&nbsp;=&nbsp;1</span></label>
+      </div>
     </fieldset>
     <fieldset><legend><label for="ub-verschiebung">Shift</label></legend>
-      <select id="ub-verschiebung" name="shift"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option></select> <span class="small">0&nbsp;=&nbsp;none. With 3, A&nbsp;=&nbsp;4.</span>
+      <select id="ub-verschiebung" name="shift"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option></select>
+      <p class="hint">0&nbsp;=&nbsp;none. With 3, A&nbsp;=&nbsp;4.</p>
     </fieldset>
     <fieldset id="ub-trennung" hidden><legend><label for="ub-sep">Separators in the result</label></legend>
       <select id="ub-sep" name="sep"><option value="dash">8-1-12-12-15</option><option value="space">8 1 12 12 15</option><option value="comma">8, 1, 12, 12, 15</option><option value="none">81121215 · no separators (like Hard)</option></select>
@@ -88,11 +92,10 @@
 <div class="cta-row"><a class="btn" href="/en/">Play today’s puzzle</a></div>
 </main>
 <footer class="foot">
-<p><a href="/en/">Today’s puzzle</a> · <a href="/en/puzzles/">All puzzles</a> · <a href="/en/facts/">Fact archive</a> · <a href="/en/numbers-to-letters/">Numbers to letters</a> · <a href="/de/buecher/" hreflang="de">Puzzle books (German)</a></p>
-<p class="langs">This page in: <a href="/de/zahlen-in-buchstaben/" hreflang="de" lang="de">Deutsch</a> · <strong lang="en">English</strong> · <a href="/fr/alphabet-en-chiffres/" hreflang="fr" lang="fr">Français</a> · <a href="/it/alfabeto-numerico/" hreflang="it" lang="it">Italiano</a></p>
-<p><a href="https://www.instagram.com/ciphro.eu/" rel="noopener">Instagram</a> · <a href="https://www.tiktok.com/@ciphro.eu" rel="noopener">TikTok</a> · <a href="/impressum.html#en">Legal notice</a> · <a href="/datenschutz.html#en">Privacy</a></p>
+<div class="grid"><a href="/de/buecher/" hreflang="de">Puzzle books (German)</a><a href="/en/facts/">Fact archive</a><a href="/en/puzzles/">All answers</a><a href="/en/numbers-to-letters/">Numbers to letters</a><a href="https://www.instagram.com/ciphro.eu/" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@ciphro.eu" rel="noopener">TikTok</a><a href="/impressum.html#en">Legal notice</a><a href="/datenschutz.html#en">Privacy</a></div>
+<nav class="langs" aria-label="This page in"><a href="/de/zahlen-in-buchstaben/" hreflang="de" lang="de">Deutsch</a><strong lang="en">English</strong><a href="/fr/alphabet-en-chiffres/" hreflang="fr" lang="fr">Français</a><a href="/it/alfabeto-numerico/" hreflang="it" lang="it">Italiano</a></nav>
 </footer>
-<script type="application/json" id="ub-tx">{"inNum":"Your numbers","inTxt":"Your text","hintNum":"Separate numbers with spaces, commas or dashes. Separate words with a slash /, or with a space if you use dashes.","hintTxt":"Accents are dropped (É becomes E), Ä, Ö and Ü become AE, OE and UE.","copy":"Copy","copied":"Copied ✓","readings":"Written without separators, possible readings:","more":"and {n} more","tooMany":"too many possibilities, please separate the numbers"}</script>
+<script type="application/json" id="ub-tx">{"inNum":"Your numbers","inTxt":"Your text","hintNum":"Separate numbers with spaces, commas or dashes. Separate words with a slash /, or with a space if you use dashes.","hintTxt":"Accents are dropped (É becomes E), Ä, Ö and Ü become AE, OE and UE.","copy":"Copy","copied":"Copied ✓","readings":"Written without separators, possible readings:","more":"and {n} more","tooMany":"too many possibilities, please separate the numbers"}</script>
 <script>
 /* CIPHRO · Übersetzer Zahlen ↔ Buchstaben. Läuft nur im Browser, speichert und sendet nichts.
    Wird von _dev/tools/seiten.js in die Übersetzer-Seiten eingesetzt (die Texte kommen aus <script id="ub-tx">).
@@ -205,6 +208,7 @@
     hint.textContent = toLetters ? TX.hintNum : TX.hintTxt;
     sepBox.hidden = toLetters;
     copyBtn.textContent = TX.copy;
+    grow();
     if (!toLetters) { out.textContent = lastOut = encode(inp.value); reads.innerHTML = ''; return; }
     var r = decode(inp.value);
     out.textContent = lastOut = r.text;
@@ -219,6 +223,9 @@
   }
   TX.more = (function (tpl) { return function (n) { return tpl.replace('{n}', n); }; })(TX.more);
 
+  // Das Eingabefeld wächst mit dem Text (kein Rollbalken, der den Text zur Seite schiebt)
+  function grow() { inp.style.height = 'auto'; inp.style.height = (inp.scrollHeight + inp.offsetHeight - inp.clientHeight) + 'px'; }
+  window.addEventListener('resize', grow);
   form.addEventListener('input', update);
   form.addEventListener('change', update);
   form.addEventListener('submit', function (e) { e.preventDefault(); });
@@ -238,6 +245,7 @@
   });
   document.getElementById('ub-werkzeuge').hidden = false;
   update();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(grow);
 })();
 </script>
 </body>

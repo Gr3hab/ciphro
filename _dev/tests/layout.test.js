@@ -4,6 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { NF, setup, openPage, solution } = require('./browser');
+const { schief } = require('./symmetrie');
 
 let env;
 test.before(async () => { env = await setup(); });
@@ -231,33 +232,7 @@ test('Layout: Karopapier geht mit ganzen Kästchen auf (gleicher Rand links und 
   }
 });
 
-// Spiegelgleich um die Mittelachse (Wunsch von Lukas, 25. Dezember 2026: „alles soll perfekt symmetrisch sein“).
-// Gemessen wird in der Seite: Abstand links und rechts von allem, was sichtbar ist, höchstens 1 Pixel verschieden.
-function schief(rootSel) {
-  const root = document.querySelector(rootSel), R = root.getBoundingClientRect(), axis = (R.left + R.right) / 2, out = [];
-  const name = el => `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.className && typeof el.className === 'string' ? '.' + el.className.trim().replace(/\s+/g, '.') : ''} „${(el.textContent || '').trim().slice(0, 24)}“`;
-  const vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !el.closest('.sr'); };
-  const mid = (l, r, what) => { const d = (l + r) / 2 - axis; if (Math.abs(d) > 1) out.push(`${what}: ${d.toFixed(1)} px neben der Mitte`); };
-  // Text: jede Zeile mittig
-  root.querySelectorAll('h2, h3, p, .eyebrow, .res-label, .res-time, .sc-mode, .sc-meta, .set > label').forEach(el => {
-    if (!vis(el) || el.closest('.more-list')) return;
-    const rg = document.createRange(); rg.selectNodeContents(el);
-    const lines = {};
-    [...rg.getClientRects()].filter(r => r.width > 1).forEach(r => { const k = Object.keys(lines).find(y => Math.abs(y - (r.top + r.bottom) / 2) < 9) || (r.top + r.bottom) / 2; const x = lines[k] || (lines[k] = [r.left, r.right]); x[0] = Math.min(x[0], r.left); x[1] = Math.max(x[1], r.right); });
-    Object.values(lines).forEach(([l, r]) => mid(l, r, name(el)));
-  });
-  // Gruppen: links und rechts gleich viel Platz, Felder und Knöpfe darin gleich breit
-  root.querySelectorAll('.seg, .actions-row, .actions-col, .actions, .links, .stats, .week, .table, .days, .day, .more-list, .demo2, .demo-keys, .intro-foot, input[type=url], textarea, .set > .btn, .dlg > .btn, #startBtn').forEach(el => { if (vis(el)) { const r = el.getBoundingClientRect(); mid(r.left, r.right, name(el)); } });
-  root.querySelectorAll('.seg, .actions-row, .actions').forEach(el => { const w = [...el.children].map(c => c.getBoundingClientRect().width); if (w.length && Math.max(...w) - Math.min(...w) > 1) out.push(`${name(el)}: ungleich breit ${w.map(x => x.toFixed(1)).join(' / ')}`); });
-  // Links: Paare liegen spiegelgleich, ein einzelner Link genau in der Mitte
-  root.querySelectorAll('.follow, .legal').forEach(el => {
-    const rows = {};
-    [...el.children].forEach(a => { const r = a.getBoundingClientRect(), k = Object.keys(rows).find(y => Math.abs(y - (r.top + r.bottom) / 2) < 6) || (r.top + r.bottom) / 2; (rows[k] || (rows[k] = [])).push((r.left + r.right) / 2); });
-    Object.values(rows).forEach(c => { const m = c.reduce((a, b) => a + b, 0) / c.length; mid(m, m, name(el)); if (c.length > 2) out.push(name(el) + ': mehr als zwei Links in einer Zeile'); });
-  });
-  return out;
-}
-
+// Spiegelgleich um die Mittelachse: gemessen in tests/symmetrie.js
 test('Layout: alle Fenster, Startkarte und Ergebnis sind spiegelgleich, auch mit Rollbalken wie unter Windows', async () => {
   const { chromium } = require('playwright');
   const withBars = { ...env, browser: await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }) };
@@ -274,6 +249,7 @@ test('Layout: alle Fenster, Startkarte und Ergebnis sind spiegelgleich, auch mit
           await page.click('#settingsDlg [data-close]');
         }
         await check('#startCard', 'Startkarte');
+        await check('.app', 'Spiel vor dem Start');
         await page.click('#tab-impossible');
         await check('#startCard', 'Startkarte Impossible');
         await page.click('#ruleBtn'); await check('#ruleDlg', 'Regel'); await page.click('#ruleDlg [data-close]');
@@ -297,6 +273,13 @@ test('Layout: alle Fenster, Startkarte und Ergebnis sind spiegelgleich, auch mit
         await check('#introDlg', 'Kurz-Einstieg geschafft');
         await page.click('#introGo');
         if (await page.isVisible('#startBtn')) await page.click('#startBtn');
+        // Beim Spielen: Uhr links, Regel in der Mitte, Pause rechts
+        await check('.app', 'Spiel');
+        await page.click('#tab-mirror'); if (await page.isVisible('#startBtn')) await page.click('#startBtn');
+        await check('.app', 'Spiel Mirror');
+        const bar = await page.evaluate(() => ['.bar', '#timer', '#pauseBtn'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left, r.right]; }));
+        if (Math.abs(bar[1][0] - bar[0][0]) > 1 || Math.abs(bar[2][1] - bar[0][1]) > 1) problems.push(`${width} px ${lang}: Uhr und Pause nicht außen (${bar})`);
+        await page.click('#tab-easy');
         for (const w of await page.evaluate(l => Array.from(NF.buildDay(NF.keyOfNumber(+document.getElementById('issue').textContent.match(/#(\d+)/)[1]), l).puzzles.easy.words, x => x.plain), lang)) await page.keyboard.type(w);
         await page.waitForSelector('#result:not([hidden])');
         await check('#result', 'Ergebnis');

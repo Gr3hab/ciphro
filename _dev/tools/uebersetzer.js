@@ -109,6 +109,7 @@
     hint.textContent = toLetters ? TX.hintNum : TX.hintTxt;
     sepBox.hidden = toLetters;
     copyBtn.textContent = TX.copy;
+    grow();
     if (!toLetters) { out.textContent = lastOut = encode(inp.value); reads.innerHTML = ''; return; }
     var r = decode(inp.value);
     out.textContent = lastOut = r.text;
@@ -123,6 +124,9 @@
   }
   TX.more = (function (tpl) { return function (n) { return tpl.replace('{n}', n); }; })(TX.more);
 
+  // Das Eingabefeld wächst mit dem Text (kein Rollbalken, der den Text zur Seite schiebt)
+  function grow() { inp.style.height = 'auto'; inp.style.height = (inp.scrollHeight + inp.offsetHeight - inp.clientHeight) + 'px'; }
+  window.addEventListener('resize', grow);
   form.addEventListener('input', update);
   form.addEventListener('change', update);
   form.addEventListener('submit', function (e) { e.preventDefault(); });
@@ -142,4 +146,5 @@
   });
   document.getElementById('ub-werkzeuge').hidden = false;
   update();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(grow);
 })();

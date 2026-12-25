@@ -13,26 +13,27 @@
 }
 :root[data-theme="dark"]{ --paper:#111715; --sheet:#19221f; --line:#2f3b37; --text:#e6ece8; --muted:#9ba7a2; --ink:#a5b9ff; color-scheme:dark }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--text);font:16px/1.55 var(--body);padding:16px 16px 48px}
+/* Spiegelgleich wie das Spiel: alles steht mittig */
+html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable both-edges}
+body{margin:0;background:var(--paper);color:var(--text);font:16px/1.55 var(--body);padding:16px 16px 48px;text-align:center}
 main{max-width:640px;margin:0 auto;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:20px 20px 28px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:640px;margin:0 auto 12px}
-.brand{font:800 1.25rem/1 var(--display);letter-spacing:.02em;color:var(--text);text-decoration:none}
+.top{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0 auto 12px}
+.brand{padding:8px;font:800 1.6rem/1 var(--display);letter-spacing:.02em;color:var(--text);text-decoration:none}
 .brand span{color:var(--ink)}
 .back{color:var(--ink);font-weight:700;text-decoration:none;padding:10px 0}
 .back:hover,.back:focus-visible{text-decoration:underline}
 h1{font-size:1.5rem;line-height:1.25;margin:0 0 4px}
 h2{font-size:1.08rem;margin:26px 0 6px}
 p,ul,dl{margin:0 0 10px}
-ul{padding-left:1.2em}
-li{margin-bottom:4px}
-dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px}
-dt{color:var(--muted)}
-dd{margin:0}
-dl.person{margin-bottom:14px}
+ul{list-style:none;padding:0}
+li{margin-bottom:8px}
+h1,h2,p,li,dd{text-wrap:balance}
+dt{color:var(--muted);font-size:.92rem}
+dd{margin:0 0 8px}
+dl.person{margin-bottom:18px}
 a{color:var(--ink);overflow-wrap:anywhere}
 .lead{font-size:1.04rem}
 .small{color:var(--muted);font-size:.92rem}
 .lang{margin:0 0 16px;font-size:.95rem}
 hr{border:0;border-top:1px solid var(--line);margin:30px 0 22px}
-@media (max-width:420px){ main{padding:16px 16px 24px} dl{grid-template-columns:1fr;gap:0} dd{margin-bottom:8px} }
+@media (max-width:420px){ main{padding:16px 16px 24px} }
