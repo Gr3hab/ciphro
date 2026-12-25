@@ -580,6 +580,13 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://ciphro.eu/it/enigmi/64/"/>
   </url>
   <url>
+    <loc>https://ciphro.eu/de/raetsel/65/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ciphro.eu/de/raetsel/65/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ciphro.eu/en/puzzles/65/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ciphro.eu/fr/enigmes/65/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://ciphro.eu/it/enigmi/65/"/>
+  </url>
+  <url>
     <loc>https://ciphro.eu/en/puzzles/</loc>
     <xhtml:link rel="alternate" hreflang="de" href="https://ciphro.eu/de/raetsel/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://ciphro.eu/en/puzzles/"/>
@@ -1117,6 +1124,13 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://ciphro.eu/en/puzzles/64/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://ciphro.eu/fr/enigmes/64/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://ciphro.eu/it/enigmi/64/"/>
+  </url>
+  <url>
+    <loc>https://ciphro.eu/en/puzzles/65/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ciphro.eu/de/raetsel/65/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ciphro.eu/en/puzzles/65/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ciphro.eu/fr/enigmes/65/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://ciphro.eu/it/enigmi/65/"/>
   </url>
   <url>
     <loc>https://ciphro.eu/fr/enigmes/</loc>
@@ -1658,6 +1672,13 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://ciphro.eu/it/enigmi/64/"/>
   </url>
   <url>
+    <loc>https://ciphro.eu/fr/enigmes/65/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ciphro.eu/de/raetsel/65/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ciphro.eu/en/puzzles/65/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ciphro.eu/fr/enigmes/65/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://ciphro.eu/it/enigmi/65/"/>
+  </url>
+  <url>
     <loc>https://ciphro.eu/it/enigmi/</loc>
     <xhtml:link rel="alternate" hreflang="de" href="https://ciphro.eu/de/raetsel/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://ciphro.eu/en/puzzles/"/>
@@ -2195,6 +2216,13 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://ciphro.eu/en/puzzles/64/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://ciphro.eu/fr/enigmes/64/"/>
     <xhtml:link rel="alternate" hreflang="it" href="https://ciphro.eu/it/enigmi/64/"/>
+  </url>
+  <url>
+    <loc>https://ciphro.eu/it/enigmi/65/</loc>
+    <xhtml:link rel="alternate" hreflang="de" href="https://ciphro.eu/de/raetsel/65/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ciphro.eu/en/puzzles/65/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ciphro.eu/fr/enigmes/65/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://ciphro.eu/it/enigmi/65/"/>
   </url>
   <url>
     <loc>https://ciphro.eu/de/buecher/</loc>
