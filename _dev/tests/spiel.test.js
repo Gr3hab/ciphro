@@ -308,7 +308,7 @@ test('Suchmaschinen: canonical, hreflang, Beschreibung, lesbarer Text ohne JavaS
   for (const w of ['indexnow.yml', 'archiv.yml']) assert.match(read('.github/workflows/' + w), /node _dev\/tools\/indexnow\.js/, w + ' meldet an IndexNow');
   // Archiv: täglich nach Ende des Tages in UTC−12, schreibt nur die erzeugten Seiten
   const ar = read('.github/workflows/archiv.yml');
-  assert.match(ar, /cron: '17 12 \* \* \*'/);
+  assert.match(ar, /cron: '17 \*\/4 \* \* \*'/, 'mehrmals am Tag, weil GitHub geplante Abläufe verspätet startet oder auslässt');
   assert.match(ar, /node _dev\/tools\/seiten\.js/);
   assert.match(ar, /git add -A -- de en fr it sitemap\.xml/);
   assert.match(ar, /sort -V \| tail -n 1/, 'wartet auf die neueste Tagesseite, nicht auf eine alte');

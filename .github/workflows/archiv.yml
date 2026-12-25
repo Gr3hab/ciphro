@@ -1,14 +1,16 @@
 # Archiv: Jeden Tag kommt die Seite des Vortags dazu (vier Codes mit Lösung, Erklärung und Quelle, in allen vier
 # Sprachen), dazu die Fakten nach Themen und die sitemap.xml. Erst wenn der Tag überall auf der Welt vorbei ist,
-# auch in der letzten Zeitzone (UTC−12): Darum läuft das hier um 12:17 UTC (13:17 Uhr in Wien, im Sommer 14:17 Uhr).
-# So verrät keine Seite die Lösung eines Rätsels, das irgendwo noch gespielt wird.
+# auch in der letzten Zeitzone (UTC−12), also ab 12:00 UTC (13 Uhr in Wien, im Sommer 14 Uhr).
+# So verrät keine Seite die Lösung eines Rätsels, das irgendwo noch gespielt wird. Das prüft tools/seiten.js selbst,
+# deshalb darf der Ablauf jederzeit starten. Er ist alle vier Stunden eingeplant, weil GitHub geplante Abläufe oft um
+# Stunden verspätet startet oder auslässt: Einer kommt immer durch, die übrigen finden nichts Neues und hören gleich auf.
 # Danach: GitHub Pages neu bauen lassen und die neuen Seiten an IndexNow melden (Bing & Co.).
 # Von Hand starten: Actions → Archiv → Run workflow. Läuft nichts Neues an, steht im Protokoll „Alles aktuell“.
 name: Archiv
 
 on:
   schedule:
-    - cron: '17 12 * * *'
+    - cron: '17 */4 * * *'
   workflow_dispatch:
 
 permissions:
