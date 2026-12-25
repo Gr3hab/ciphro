@@ -9,7 +9,7 @@
      /sitemap.xml            alle Adressen für Google und Bing, mit Sprachfassungen
 
    Kein Spoiler: Ein Tag erscheint erst, wenn er überall auf der Welt vorbei ist (auch in der letzten Zeitzone, UTC−12).
-   Das erledigt jeden Tag um 12:17 UTC der Ablauf .github/workflows/archiv.yml von selbst.
+   Das erledigt der Ablauf .github/workflows/archiv.yml von selbst (alle vier Stunden, frühestens ab 12 Uhr UTC gibt es etwas Neues).
    Wiederholungstage (falls der Faktenvorrat einmal ausgeht) bekommen keine eigene Seite.
 
    Aufruf (im Ordner _dev):
