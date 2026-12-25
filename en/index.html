@@ -99,12 +99,15 @@ a{color:var(--ink)}
 }
 
 /* Kopf */
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:10px 8px;flex:none}
-.brand{min-width:0}
+.top{--ib:40px;display:grid;grid-template-columns:var(--ib) var(--ib) minmax(0,1fr) var(--ib) var(--ib);align-items:center;gap:6px;padding-block:10px 8px;flex:none}
+/* Spiegelgleich: Archiv und Statistik links, Name und Datum in der Mitte, Einstellungen und Hilfe rechts */
+.icons{display:contents}
+.top > .brand,.top .ib{grid-row:1}
+#archiveBtn{grid-column:1} #statsBtn{grid-column:2} #settingsBtn{grid-column:4} #helpBtn{grid-column:5}
+.brand{grid-column:3;min-width:0;text-align:center}
 .brand h1{margin:0;font-family:var(--display);font-weight:800;font-size:1.32rem;line-height:1.1;letter-spacing:.01em;white-space:nowrap}
 .brand h1 .a{color:var(--ink)}
 .issue{margin:3px 0 0;font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.icons{display:flex;gap:6px;flex:none}
 .ib{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);background:var(--sheet);border-radius:var(--r);cursor:pointer;padding:0;color:var(--text);flex:none}
 .ib:hover{border-color:var(--ink);color:var(--ink)}
 .ib svg{width:20px;height:20px}
@@ -114,11 +117,13 @@ a{color:var(--ink)}
 
 .banners{flex:none;display:flex;flex-direction:column}
 .banners > :not([hidden]){margin-bottom:8px}
-.banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1.5px solid var(--ink);border-radius:var(--r);background:var(--sheet);font-size:.92rem;font-weight:700}
-.banner > span{flex:1 1 150px}
+.banner{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center;gap:6px 12px;padding:8px 10px;border:1.5px solid var(--ink);border-radius:var(--r);background:var(--sheet);font-size:.92rem;font-weight:700}
+.banner > span{flex:0 1 auto;text-wrap:balance}
+.banner.note{padding-inline:46px}
+.banner.note > .ib{position:absolute;right:4px;top:50%;transform:translateY(-50%)}
 .banner.archive,.banner.note{border-color:var(--line);font-weight:400}
 .banner .btn{min-height:34px;padding:4px 10px;font-size:.88rem}
-.banner.archive{padding:5px 6px 5px 10px}
+.banner.archive{padding:5px 8px}
 .banner .countdown{font-size:.92em}
 
 /* Stufen */
@@ -132,10 +137,15 @@ a{color:var(--ink)}
 .mode.done .st{color:var(--ok);font-weight:700}
 
 /* Leiste mit Regel, Fortschritt, Uhr */
-.bar{flex:none;display:flex;align-items:center;gap:8px;padding-block:6px;min-height:46px}
+.bar{flex:none;display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px;padding-block:6px;min-height:46px}
+/* Uhr links, Regel in der Mitte, Pause rechts. Uhr und Pause gibt es nur, solange die Uhr läuft (sonst steht die Zeit auf der Karte und im Ergebnis) */
+.bar > .timer{grid-column:1;grid-row:1;justify-self:start}
+.bar > .rulechip{grid-column:2;grid-row:1}
+.bar > .ib{grid-column:3;grid-row:1;justify-self:end}
+.bar > .timer.stopped{visibility:hidden}
 /* Regel in zwei kurzen Zeilen statt einer abgeschnittenen: oben das Alphabet, darunter der Zusatz */
-.rulechip{min-width:0;flex:1;display:flex;align-items:center;gap:7px;border:0;background:none;padding:2px 0;cursor:pointer;text-align:left;color:var(--ink)}
-.rulechip .rt{min-width:0;flex:1;display:flex;flex-direction:column;line-height:1.22}
+.rulechip{min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;border:0;background:none;padding:2px 0;cursor:pointer;text-align:center;color:var(--ink)}
+.rulechip .rt{min-width:0;display:flex;flex-direction:column;line-height:1.22}
 .rulechip .rt b{font-weight:700;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rulechip .rt small{font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rulechip svg{width:18px;height:18px;flex:none}
@@ -202,7 +212,7 @@ a{color:var(--ink)}
 /* Solange ein Dialog offen ist, steht die Uhr und der Code ist verdeckt */
 .veiled #board .words{visibility:hidden}
 
-.nojs{background:var(--sheet);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:6px;max-width:62ch}
+.nojs{margin-inline:auto;text-align:center;background:var(--sheet);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:6px;max-width:62ch}
 .nojs p{margin:0;font-size:.95rem}
 .nojs h2{margin:0;font-size:1.1rem;line-height:1.3}
 .nojs .langs a{color:var(--ink);font-weight:700}
@@ -281,18 +291,19 @@ a{color:var(--ink)}
 .pips{display:inline-flex;gap:3px;margin-left:2px}
 .pips i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink)}
 .pips i.on{background:var(--ink)}
-.confirm,.coach{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--red);border-radius:var(--r);background:var(--sheet)}
+.confirm,.coach{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center;gap:8px;padding:10px 12px;border:1px solid var(--red);border-radius:var(--r);background:var(--sheet)}
 .confirm.calm,.coach{border-color:var(--ink)}
-.confirm span,.coach span{flex:1 1 200px;font-size:.92rem}
-.coach{padding:7px 10px;gap:6px 8px}
-.coach span{flex-basis:140px;font-size:.88rem;line-height:1.35}
+.confirm span{flex:1 1 100%;font-size:.92rem;text-wrap:balance}
+.confirm .btn{flex:1 1 0}
+.coach{padding:7px 10px;gap:6px 14px;flex-wrap:nowrap}
+.coach span{flex:0 1 auto;min-width:0;font-size:.88rem;line-height:1.35;text-wrap:balance}
+.coach .btn{flex:none}
 .confirm .btn,.coach .btn{min-height:38px}
 /* Nachfrage vor einem Tipp: „Abbrechen“ links, „Ja“ ganz rechts. Wer reflexartig noch einmal an dieselbe Stelle tippt
    wie auf „Tipp“ (links), trifft nie das Ja. Beim Einblenden der Zahlen (Knopf „Schlüssel“, Mitte) bleibt „Ja“ links, dort liegt
    dann der Abstand oder „Abbrechen“ (die Tests messen das). */
-.confirm.ask span{flex-basis:100%}
 .confirm.ask #confirmNo{order:1}
-.confirm.ask #confirmYes{order:2;margin-left:auto}
+.confirm.ask #confirmYes{order:2}
 .coach .btn{padding-inline:12px;min-height:34px}
 
 .kb{--kgap:4px;display:flex;flex-direction:column;gap:6px;user-select:none;-webkit-user-select:none}
@@ -326,10 +337,12 @@ a{color:var(--ink)}
 @media (max-width:380px){
   .brand h1{font-size:1.08rem}
   .issue{font-size:.8rem}
-  .icons{gap:4px}
+  .top{--ib:34px;gap:4px}
   .ib{width:34px;height:34px}
   .ib svg{width:18px;height:18px}
   .ib.sm{width:32px;height:32px}
+  .bar .timer svg{display:none}
+  .rulechip .rt small{font-size:.75rem}
   .mode .n{font-size:.75rem;letter-spacing:-.02em}
   .mode .st{font-size:.7rem}
   .tools{gap:4px}
@@ -345,21 +358,21 @@ a{color:var(--ink)}
 @media (max-width:300px){
   /* Große Schrift am Handy (Chrome zoomt die Seite mit) oder sehr schmale Geräte: nichts überlappt */
   .issue{white-space:normal;line-height:1.25}
-  .icons{gap:3px}
+  .top{--ib:31px;gap:3px}
   .ib{width:31px;height:31px}
   .ib svg{width:16px;height:16px}
   .tool{padding:4px 5px}
   .tool svg{display:none}
 }
 @media (max-width:250px){
-  .brand h1{font-size:.95rem}
+  .top{--ib:28px;gap:2px}
+  .brand h1{font-size:.88rem}
   .issue{font-size:.72rem}
   .ib{width:28px;height:28px}
   .ib svg{width:15px;height:15px}
   .tools{grid-template-columns:1fr 1fr}
   .tools > .ghost{grid-column:1 / -1;min-height:28px}
 }
-@media (max-width:230px){ .top{flex-wrap:wrap;row-gap:4px} .icons{margin-left:auto} }
 @media (max-height:700px){ :root{--kh:44px} .top{padding-block:6px 6px} .bar{min-height:40px;padding-block:3px} }
 @media (max-height:600px){ :root{--kh:40px} .kb{gap:5px} .dock{gap:6px} }
 
@@ -469,11 +482,11 @@ textarea{width:100%;font:inherit;font-size:.95rem;padding:10px;border:1px solid 
 .set input[type="url"]{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--sheet);color:var(--text);font:inherit;font-size:16px;text-align:center}
 .set-move label{margin-top:6px}
 #moveMsg:empty{display:none}
-/* Links unter Startkarte, Ergebnis und Einstellungen: zwei gleich breite Spalten, ein einzelner Link steht in der Mitte */
-.links{border-top:1px solid var(--line);padding-top:10px;line-height:1.25;text-align:center}
-.follow,.legal{max-width:26.5rem;margin-inline:auto;display:grid;grid-template-columns:repeat(2, minmax(0,1fr));justify-items:center;align-items:center;column-gap:8px}
-.links a{color:var(--muted);display:inline-flex;align-items:center;min-height:38px;padding:4px 6px;text-wrap:balance}
-.links a:last-child:nth-child(odd){grid-column:1 / -1}
+/* Links unter Startkarte, Ergebnis und Einstellungen: acht gleich breite Felder, am Handy und in Fenstern zwei nebeneinander, sonst vier */
+.links{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));justify-items:center;align-items:center;gap:0 8px;border-top:1px solid var(--line);padding-top:10px;line-height:1.25;text-align:center}
+.follow,.legal{display:contents}
+.links a{color:var(--muted);display:inline-flex;align-items:center;min-height:36px;padding:4px;text-wrap:balance}
+@media (min-width:560px){ .card .links,.result .links{grid-template-columns:repeat(4, minmax(0,1fr));column-gap:0} .card .links{padding-inline:6px} }
 
 /* Anleitung: kurz, Details zum Aufklappen */
 .more-list{display:flex;flex-direction:column;border-top:1px solid var(--line);text-align:left}
@@ -689,7 +702,7 @@ const STR = {
     modesAria: 'Stufe', ruleAria: 'Regel anzeigen', timer: 'Zeit für dieses Rätsel', timerSr: 'Zeit', pause: 'Pause', board: 'Zahlencode', stage: 'Rätsel',
     words: n => n === 1 ? '1 Wort' : `${n} Wörter`, revealedShort: 'aufgelöst', solvedSr: 'gelöst',
     startMeta: (w, l) => `${w === 1 ? '1 Wort' : w + ' Wörter'} · ${l} Buchstaben`, start: 'Start',
-    startNote: 'Der Code erscheint erst nach Start. Die Uhr läuft nur, solange du ihn siehst. Die Pause-Taste neben der Uhr hält sie an.',
+    startNote: 'Der Code erscheint erst nach Start. Die Uhr läuft nur, solange du ihn siehst. Die Pause-Taste oben rechts hält sie an.',
     toEasy: 'Neu hier? Fang lieber mit Easy an',
     impTip: 'Tipp: Fang mit einem kurzen Wort an. Errätst du einen Buchstaben, kennst du die Verschiebung für alle. Probier ruhig Buchstaben in den Kästchen aus, du kannst jedes überschreiben.',
     rotateTitle: 'Bitte hochkant halten', rotateText: 'Im Querformat ist auf diesem Bildschirm zu wenig Platz für Code und Tastatur. Die Uhr steht so lange.',
@@ -808,7 +821,7 @@ const STR = {
     modesAria: 'Level', ruleAria: 'Show rule', timer: 'Time for this puzzle', timerSr: 'Time', pause: 'Pause', board: 'Number code', stage: 'Puzzle',
     words: n => n === 1 ? '1 word' : `${n} words`, revealedShort: 'revealed', solvedSr: 'solved',
     startMeta: (w, l) => `${w === 1 ? '1 word' : w + ' words'} · ${l} letters`, start: 'Start',
-    startNote: 'The code appears when you press Start. The clock only runs while you can see it. The pause button next to the clock stops it.',
+    startNote: 'The code appears when you press Start. The clock only runs while you can see it. The pause button at the top right stops it.',
     toEasy: 'New here? Start with Easy instead',
     impTip: 'Tip: start with a short word. Guess one letter and you know the shift for all of them. Feel free to try letters in the boxes; you can type over any of them.',
     rotateTitle: 'Please turn your phone upright', rotateText: 'In landscape this screen is too small for the code and the keyboard. The clock is paused until you turn your phone back.',
@@ -925,7 +938,7 @@ const STR = {
     modesAria: 'Niveau', ruleAria: 'Afficher la règle', timer: 'Temps pour cette énigme', timerSr: 'Temps', pause: 'Pause', board: 'Code chiffré', stage: 'Énigme',
     words: n => n === 1 ? '1 mot' : `${n} mots`, revealedShort: 'dévoilé', solvedSr: 'résolu',
     startMeta: (w, l) => `${w === 1 ? '1 mot' : w + ' mots'} · ${l} lettres`, start: 'Démarrer',
-    startNote: 'Le code apparaît quand tu appuies sur Démarrer. Le chrono ne tourne que tant que tu le vois. Le bouton pause à côté du chrono l’arrête.',
+    startNote: 'Le code apparaît quand tu appuies sur Démarrer. Le chrono ne tourne que tant que tu le vois. Le bouton pause en haut à droite l’arrête.',
     toEasy: 'Tu débutes ? Commence plutôt par Easy',
     impTip: 'Astuce : commence par un mot court. Si tu devines une lettre, tu connais le décalage pour toutes. N’hésite pas à essayer des lettres dans les cases, tu peux toutes les remplacer.',
     rotateTitle: 'Tiens ton téléphone à la verticale', rotateText: 'En mode paysage, cet écran est trop petit pour le code et le clavier. Le chrono reste arrêté en attendant.',
@@ -1043,7 +1056,7 @@ const STR = {
     modesAria: 'Livello', ruleAria: 'Mostra la regola', timer: 'Tempo per questo enigma', timerSr: 'Tempo', pause: 'Pausa', board: 'Codice numerico', stage: 'Enigma',
     words: n => n === 1 ? '1 parola' : `${n} parole`, revealedShort: 'svelato', solvedSr: 'risolto',
     startMeta: (w, l) => `${w === 1 ? '1 parola' : w + ' parole'} · ${l} lettere`, start: 'Inizia',
-    startNote: 'Il codice appare quando premi Inizia. Il cronometro gira solo finché lo vedi. Il tasto pausa accanto al cronometro lo ferma.',
+    startNote: 'Il codice appare quando premi Inizia. Il cronometro gira solo finché lo vedi. Il tasto pausa in alto a destra lo ferma.',
     toEasy: 'Prima volta qui? Meglio iniziare con Easy',
     impTip: 'Consiglio: inizia da una parola corta. Se indovini una lettera, conosci lo spostamento per tutte. Prova pure le lettere nelle caselle, puoi sovrascriverle tutte.',
     rotateTitle: 'Tieni il telefono in verticale', rotateText: 'In orizzontale questo schermo è troppo piccolo per codice e tastiera. Nel frattempo il cronometro resta fermo.',
@@ -1152,13 +1165,13 @@ const LINKS = {
   instagram: 'https://www.instagram.com/ciphro.eu/',
   tiktok: 'https://www.tiktok.com/@ciphro.eu',
 };
-// Unsere eigenen Seiten: Fakten-Archiv, Übersetzer und Bücher (erzeugt von _dev/tools/seiten.js, Ordnernamen wie in
+// Unsere eigenen Seiten: alle Lösungen, Fakten-Archiv, Übersetzer und Bücher (erzeugt von _dev/tools/seiten.js, Ordnernamen wie in
 // _dev/tools/seiten-texte.js, ein Test prüft das). Die Bücher gibt es bisher nur auf Deutsch, deshalb hreflang.
 const PAGES = {
-  de: { facts: ['de/fakten/', 'Fakten-Archiv'], tool: ['de/zahlen-in-buchstaben/', 'Zahlen in Buchstaben'] },
-  en: { facts: ['en/facts/', 'Fact archive'], tool: ['en/numbers-to-letters/', 'Numbers to letters'] },
-  fr: { facts: ['fr/faits/', 'Archive des faits'], tool: ['fr/alphabet-en-chiffres/', 'Alphabet en chiffres'] },
-  it: { facts: ['it/fatti/', 'Archivio delle curiosità'], tool: ['it/alfabeto-numerico/', 'Alfabeto numerico'] },
+  de: { days: ['de/raetsel/', 'Alle Lösungen'], facts: ['de/fakten/', 'Fakten-Archiv'], tool: ['de/zahlen-in-buchstaben/', 'Zahlen in Buchstaben'] },
+  en: { days: ['en/puzzles/', 'All answers'], facts: ['en/facts/', 'Fact archive'], tool: ['en/numbers-to-letters/', 'Numbers to letters'] },
+  fr: { days: ['fr/enigmes/', 'Toutes les solutions'], facts: ['fr/faits/', 'Archive des faits'], tool: ['fr/alphabet-en-chiffres/', 'Alphabet en chiffres'] },
+  it: { days: ['it/enigmi/', 'Tutte le soluzioni'], facts: ['it/fatti/', 'Archivio delle curiosità'], tool: ['it/alfabeto-numerico/', 'Alfabeto numerico'] },
   books: 'de/buecher/'
 };
 
@@ -1166,7 +1179,8 @@ const PAGES = {
 const mq = q => !!(window.matchMedia && window.matchMedia(q).matches);
 const reduceMotion = () => mq('(prefers-reduced-motion: reduce)');
 // Maskiert Text für HTML. „A = 1“ bleibt dabei zusammen (geschützte Leerzeichen).
-function esc(s) { return String(s).replace(/ = /g, '\u00a0=\u00a0').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+// „A = 1“ bricht nicht um, und im Französischen bleibt das Satzzeichen am Wort („lettre : “)
+function esc(s) { return String(s).replace(/ = /g, '\u00a0=\u00a0').replace(/ (?=[:;!?»])/g, '\u00a0').replace(/« /g, '«\u00a0').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 // Zeit: Uhr, Pause und Stufen-Reiter in ganzen Sekunden, Ergebnis, Teilen und Statistik auf Hundertstel.
 // Beide schneiden ab statt zu runden, so passt die Uhr immer zum genauen Wert (1:35 → 1:35,42).
 function fmtTime(ms) {
@@ -2449,8 +2463,8 @@ function legalLinks() {
   const l = T().legal, pg = PAGES[lang] || PAGES.de;
   const out = (url, text) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
   const own = (url, text, hl) => `<a href="${url}"${hl ? ` hreflang="${hl}"` : ''}>${esc(text)}</a>`;
-  return `<div class="small links"><div class="follow">${out(LINKS.instagram, 'Instagram')}${out(LINKS.tiktok, 'TikTok')}` +
-    `${own(PAGES.books, T().book, lang === 'de' ? '' : 'de')}${own(pg.facts[0], pg.facts[1])}${own(pg.tool[0], pg.tool[1])}</div>` +
+  return `<div class="small links"><div class="follow">${own(PAGES.books, T().book, lang === 'de' ? '' : 'de')}${own(pg.facts[0], pg.facts[1])}${own(pg.days[0], pg.days[1])}${own(pg.tool[0], pg.tool[1])}` +
+    `${out(LINKS.instagram, 'Instagram')}${out(LINKS.tiktok, 'TikTok')}</div>` +
     `<div class="legal">${own('impressum.html' + l.hash, l.imprint)}${own('datenschutz.html' + l.hash, l.privacy)}</div></div>`;
 }
 function renderHelp() {

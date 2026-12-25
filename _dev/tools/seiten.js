@@ -27,7 +27,7 @@ const { SLUG, BOOKS, TOPIC, T, BOOK_PAGE, list } = require('./seiten-texte.js');
 const ROOT = path.resolve(__dirname, '..', '..');
 const SITE = 'https://ciphro.eu';
 const LANGS = ['de', 'en', 'fr', 'it'];
-const CSS = '/inhalt.css?v=1';
+const CSS = '/inhalt.css?v=2';
 const LINKS = { instagram: 'https://www.instagram.com/ciphro.eu/', tiktok: 'https://www.tiktok.com/@ciphro.eu' };
 
 function loadNF() {
@@ -66,6 +66,9 @@ const urlOf = file => SITE + '/' + file.replace(/index\.html$/, '');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Wie im Spiel: „A = 1“ bricht nicht um
 const txt = s => esc(s).replace(/ = /g, '&nbsp;=&nbsp;').replace(/ … /g, '&nbsp;… ');
+// Französisch: vor : ; ! ? » und nach « nie umbrechen (nur im sichtbaren Text, nicht in Tags und Skripten)
+const frSpace = (html, l) => l !== 'fr' ? html : html.split(/(<script[\s\S]*?<\/script>|<[^>]*>)/)
+  .map((x, i) => i % 2 ? x : x.replace(/ (?=[:;!?»])/g, '\u00a0').replace(/« /g, '«\u00a0')).join('');
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const plainJson = o => JSON.stringify(o).replace(/</g, '\\u003c');
 
@@ -94,7 +97,7 @@ function shell(o) {
     itemListElement: crumbs.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + p }))
   }, ...(o.ld || [])];
   const nav = t.nav, hl = l === 'de' ? '' : ' hreflang="de"';
-  const langs = o.alts ? `<p class="langs">${t.langsLabel}: ${LANGS.map(x => x === l ? `<strong lang="${x}">${T[x].name}</strong>` : `<a href="${o.alts[x]}" hreflang="${x}" lang="${x}">${T[x].name}</a>`).join(' · ')}</p>` : '';
+  const langs = o.alts ? `<nav class="langs" aria-label="${esc(t.langsLabel)}">${LANGS.map(x => x === l ? `<strong lang="${x}">${T[x].name}</strong>` : `<a href="${o.alts[x]}" hreflang="${x}" lang="${x}">${T[x].name}</a>`).join('')}</nav>` : '';
   return `<!DOCTYPE html>
 <html lang="${l}">
 <head>
@@ -129,11 +132,11 @@ ${ld.map(x => `<script type="application/ld+json">${plainJson(x)}</script>`).joi
 </header>
 <main>
 <nav class="crumbs" aria-label="${esc(t.crumbsLabel)}"><ol>${crumbs.map(([name, p], i) => i === crumbs.length - 1 ? `<li aria-current="page">${esc(name)}</li>` : `<li><a href="${p}">${esc(name)}</a></li>`).join('')}</ol></nav>
-${o.body}
+${frSpace(o.body, l)}
 </main>
 <footer class="foot">
-<p><a href="${P.game(l)}">${esc(nav.today)}</a> · <a href="${P.days(l)}">${esc(nav.days)}</a> · <a href="${P.facts(l)}">${esc(nav.facts)}</a> · <a href="${P.tool(l)}">${esc(nav.tool)}</a> · <a href="${P.books()}"${hl}>${esc(nav.books)}</a></p>
-${langs}${langs ? '\n' : ''}<p><a href="${LINKS.instagram}" rel="noopener">Instagram</a> · <a href="${LINKS.tiktok}" rel="noopener">TikTok</a> · <a href="/impressum.html${t.legalHash}">${esc(nav.imprint)}</a> · <a href="/datenschutz.html${t.legalHash}">${esc(nav.privacy)}</a></p>
+<div class="grid"><a href="${P.books()}"${hl}>${esc(nav.books)}</a><a href="${P.facts(l)}">${esc(nav.facts)}</a><a href="${P.days(l)}">${esc(nav.solutions)}</a><a href="${P.tool(l)}">${esc(nav.tool)}</a>` +
+    `<a href="${LINKS.instagram}" rel="noopener">Instagram</a><a href="${LINKS.tiktok}" rel="noopener">TikTok</a><a href="/impressum.html${t.legalHash}">${esc(nav.imprint)}</a><a href="/datenschutz.html${t.legalHash}">${esc(nav.privacy)}</a></div>${langs ? '\n' + langs : ''}
 </footer>
 ${o.script || ''}</body>
 </html>
@@ -174,8 +177,8 @@ function dayPage(l, n, ctx) {
   }).join('\n');
   const i = ctx.days.indexOf(n), prev = ctx.days[i - 1], next = ctx.days[i + 1];
   const pager = `<nav class="pager">${prev ? `<a href="${P.day(l, prev)}" rel="prev">${esc(t.prev(prev))}</a>` : '<span></span>'}` +
-    `<a href="${P.days(l)}">${esc(t.nav.days)}</a>` +
-    (next ? `<a href="${P.day(l, next)}" rel="next">${esc(t.next(next))}</a>` : `<a href="${P.game(l)}">${esc(t.newest)}</a>`) + '</nav>';
+    (next ? `<a href="${P.day(l, next)}" rel="next">${esc(t.next(next))}</a>` : `<a href="${P.game(l)}">${esc(t.newest)}</a>`) +
+    `<a href="${P.days(l)}">${esc(t.nav.days)}</a></nav>`;
   const body = `<p class="eyebrow">${esc(dateLong(key, l))}</p>
 <h1>CIPHRO #${n}</h1>
 <p class="lead">${esc(t.dayLead)}</p>
@@ -201,12 +204,12 @@ function daysPage(l, ctx) {
       html += `<h2>${esc(monthYear(key, l))}</h2>\n<ul class="days">\n`;
     }
     const topics = NF.MODES.map(m => topicName(day.puzzles[m.id].fact.topic, l));
-    html += `<li><a href="${P.day(l, n)}">#${n}</a> <span class="when">${esc(dateNoYear(key, l))}</span> <span class="topics">${esc(topics.join(' · '))}</span></li>\n`;
+    html += `<li><a href="${P.day(l, n)}">#${n}</a> <span class="when">${esc(dateNoYear(key, l))}</span> <span class="topics">${topics.map(x => `<span>${esc(x)}</span>`).join(', ')}</span></li>\n`;
   }
   if (month) html += '</ul>';
   const body = `<h1>${esc(t.daysH1)}</h1>
 <p class="lead">${esc(t.daysLead)}</p>
-<div class="cta-row"><a class="btn" href="${P.game(l)}">${esc(t.nav.today)}</a><a class="btn ghost" href="${P.facts(l)}">${esc(t.daysFacts)}</a></div>
+<div class="cta-row two"><a class="btn" href="${P.game(l)}">${esc(t.nav.today)}</a><a class="btn ghost" href="${P.facts(l)}">${esc(t.daysFacts)}</a></div>
 ${html}`;
   return shell({ l, path: P.days(l), title: t.daysTitle, desc: t.daysDesc, alts: Object.fromEntries(LANGS.map(x => [x, P.days(x)])), crumbs: [[t.nav.days, P.days(l)]], body });
 }
@@ -246,7 +249,7 @@ function factsPage(l, ctx) {
 <ul class="topics-list">
 ${cards}
 </ul>
-<p><a href="${P.days(l)}">${esc(t.byDay)} →</a></p>
+<div class="cta-row"><a class="btn ghost" href="${P.days(l)}">${esc(t.byDay)}</a></div>
 <h2>${esc(t.latest(newest))}</h2>
 <ul class="facts">
 ${latest}
@@ -277,6 +280,7 @@ function toolPage(l) {
   const t = T[l], u = t.tool;
   const az = NF.ALPHABET.map((c, i) => `<li><b>${c}</b><span>${i + 1}</span><span class="m">${26 - i}</span></li>`).join('');
   const clientTx = { inNum: u.inNum, inTxt: u.inTxt, hintNum: u.hintNum, hintTxt: u.hintTxt, copy: u.copy, copied: u.copied, readings: u.readings, more: u.more('{n}'), tooMany: u.tooMany };
+  for (const k of Object.keys(clientTx)) clientTx[k] = frSpace(clientTx[k], l);
   const shiftOpts = Array.from({ length: 26 }, (_, i) => `<option value="${i}">${i}</option>`).join('');
   const body = `<h1>${esc(u.h1)}</h1>
 <p class="lead">${txt(u.lead)}</p>
@@ -284,23 +288,27 @@ function toolPage(l) {
 <noscript><p>${esc(u.noJs)}</p></noscript>
 <div id="ub-werkzeuge" hidden>
   <div class="seg" role="radiogroup" aria-label="${esc(u.dirLabel)}">
-    <label><input type="radio" name="dir" value="num" checked><span>${esc(u.dirNum)}</span></label>
-    <label><input type="radio" name="dir" value="txt"><span>${esc(u.dirTxt)}</span></label>
+    <label><input type="radio" name="dir" value="num" checked><span>${esc(u.dirNum.replace(' →', '\u00a0→'))}</span></label>
+    <label><input type="radio" name="dir" value="txt"><span>${esc(u.dirTxt.replace(' →', '\u00a0→'))}</span></label>
   </div>
   <label class="lbl" id="ub-label" for="ub-ein">${esc(u.inNum)}</label>
-  <textarea id="ub-ein" rows="3" spellcheck="false" autocapitalize="characters">${esc(u.example)}</textarea>
+  <textarea id="ub-ein" rows="1" spellcheck="false" autocapitalize="characters">${esc(u.example)}</textarea>
   <p class="hint" id="ub-hinweis">${esc(u.hintNum)}</p>
-  <p class="lbl"><strong>${esc(u.out)}</strong></p>
-  <div class="outbox"><output class="out" id="ub-aus" for="ub-ein" aria-live="polite"></output><button class="btn ghost" type="button" id="ub-kopieren">${esc(u.copy)}</button></div>
+  <p class="lbl">${esc(u.out)}</p>
+  <output class="out" id="ub-aus" for="ub-ein" aria-live="polite"></output>
+  <button class="btn ghost" type="button" id="ub-kopieren">${esc(u.copy)}</button>
   <div class="readings" id="ub-lesarten" aria-live="polite"></div>
   <details class="opts">
     <summary>${esc(u.opts)}</summary>
     <fieldset><legend>${esc(u.alpha)}</legend>
-      <label class="radio"><input type="radio" name="alpha" value="n" checked> ${txt(u.alphaN)}</label>
-      <label class="radio"><input type="radio" name="alpha" value="m"> ${txt(u.alphaM)}</label>
+      <div class="seg">
+        <label><input type="radio" name="alpha" value="n" checked><span>${txt(u.alphaN)}</span></label>
+        <label><input type="radio" name="alpha" value="m"><span>${txt(u.alphaM)}</span></label>
+      </div>
     </fieldset>
     <fieldset><legend><label for="ub-verschiebung">${esc(u.shift)}</label></legend>
-      <select id="ub-verschiebung" name="shift">${shiftOpts}</select> <span class="small">${txt(u.shiftHelp)}</span>
+      <select id="ub-verschiebung" name="shift">${shiftOpts}</select>
+      <p class="hint">${txt(u.shiftHelp)}</p>
     </fieldset>
     <fieldset id="ub-trennung" hidden><legend><label for="ub-sep">${esc(u.sep)}</label></legend>
       <select id="ub-sep" name="sep"><option value="dash">8-1-12-12-15</option><option value="space">8 1 12 12 15</option><option value="comma">8, 1, 12, 12, 15</option><option value="none">81121215 · ${esc(u.sepNone)}</option></select>
@@ -329,13 +337,12 @@ function booksPage() {
   const l = 'de', t = T[l], B = BOOK_PAGE;
   const cards = B.list.map((b, i) => `<article class="book" id="${b.id}">
   <img src="/${b.img}" width="${b.imgW}" height="${b.imgH}" alt="${esc(b.alt)}"${i ? ' loading="lazy"' : ''}>
-  <div>
-    ${b.soon ? `<p class="badge">${esc(b.soon)}</p>\n    ` : ''}<h2>${esc(b.name)}</h2>
-    <p class="sub">${esc(b.sub)}</p>
-    ${b.text.map(p => `<p>${txt(p)}</p>`).join('\n    ')}
-    <dl>${b.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-    ${b.url ? `<div class="cta-row"><a class="btn" href="${esc(b.url)}" rel="noopener">${esc(b.button)}</a></div>` : ''}
-  </div>
+  <p class="badge">${esc(b.badge)}</p>
+  <h2>${esc(b.name)}</h2>
+  <p class="sub">${esc(b.sub)}</p>
+  <div>${b.text.map(p => `<p>${txt(p)}</p>`).join('\n    ')}</div>
+  <ul>${b.facts.map(([k, v]) => `<li><span>${esc(k)}:</span> ${esc(v)}</li>`).join('')}</ul>
+  ${b.url ? `<a class="btn" href="${esc(b.url)}" rel="noopener">${esc(b.button)}</a>` : `<span class="btn off">${esc(b.button)}</span>`}
 </article>`).join('\n');
   const ld = B.list.filter(b => b.url).map(b => ({
     '@context': 'https://schema.org', '@type': 'Book', name: b.fullName || b.name, inLanguage: 'de',
@@ -344,7 +351,9 @@ function booksPage() {
   }));
   const body = `<h1>${esc(B.h1)}</h1>
 <p class="lead">${esc(B.lead)}</p>
+<div class="books">
 ${cards}
+</div>
 <h2>${esc(B.onlineH2)}</h2>
 <p>${esc(B.online)}</p>
 <div class="cta-row"><a class="btn" href="${P.game(l)}">${esc(t.tool.ctaBtn)}</a></div>`;

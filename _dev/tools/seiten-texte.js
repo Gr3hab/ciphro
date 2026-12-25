@@ -40,7 +40,7 @@ const T = {
   de: {
     name: 'Deutsch', locale: 'de-AT', og: 'og-de.png?v=3', ogLocale: 'de_AT', legalHash: '',
     play: 'Heute spielen', brandLabel: 'CIPHRO, zum heutigen Rätsel', crumbsLabel: 'Pfad', langsLabel: 'Diese Seite auf',
-    nav: { today: 'Heutiges Rätsel', days: 'Alle Rätsel', facts: 'Fakten-Archiv', tool: 'Zahlen in Buchstaben', books: 'Rätselbücher', imprint: 'Impressum', privacy: 'Datenschutz' },
+    nav: { today: 'Heutiges Rätsel', days: 'Alle Rätsel', solutions: 'Alle Lösungen', facts: 'Fakten-Archiv', tool: 'Zahlen in Buchstaben', books: 'Rätselbücher', imprint: 'Impressum', privacy: 'Datenschutz' },
     levels: {
       easy: 'Jede Zahl ist ein Buchstabe: A = 1, B = 2 … Z = 26.',
       hard: 'Dieselben Zahlen wie bei Easy, aber ohne Trennung: 11 kann K sein oder AA.',
@@ -84,7 +84,7 @@ const T = {
       lead: 'A = 1, B = 2 … Z = 26: Tippe Zahlen ein und lies sofort die Buchstaben, oder umgekehrt. Alles passiert in deinem Browser, es wird nichts gesendet.',
       dirNum: 'Zahlen → Buchstaben', dirTxt: 'Buchstaben → Zahlen', dirLabel: 'Richtung',
       inNum: 'Deine Zahlen', inTxt: 'Dein Text', out: 'Ergebnis', copy: 'Kopieren', copied: 'Kopiert ✓',
-      hintNum: 'Zahlen mit Leerzeichen, Komma oder Bindestrich trennen. Wörter mit / trennen, oder mit Leerzeichen, wenn du Bindestriche verwendest.',
+      hintNum: 'Zahlen mit Leerzeichen, Komma oder Bindestrich trennen. Wörter mit / trennen, oder mit Leerzeichen, wenn du Bindestriche verwendest.',
       hintTxt: 'Ä, Ö, Ü und ß werden wie im Kreuzworträtsel zu AE, OE, UE und SS, Akzente fallen weg.',
       opts: 'Einstellungen', alpha: 'Alphabet', alphaN: 'normal: A = 1 … Z = 26', alphaM: 'gespiegelt: A = 26 … Z = 1',
       shift: 'Verschiebung', shiftHelp: '0 = keine. Bei 3 ist A = 4.',
@@ -113,7 +113,7 @@ const T = {
   en: {
     name: 'English', locale: 'en-GB', og: 'og-en.png?v=3', ogLocale: 'en_GB', legalHash: '#en',
     play: 'Play today', brandLabel: 'CIPHRO, to today’s puzzle', crumbsLabel: 'Breadcrumb', langsLabel: 'This page in',
-    nav: { today: 'Today’s puzzle', days: 'All puzzles', facts: 'Fact archive', tool: 'Numbers to letters', books: 'Puzzle books (German)', imprint: 'Legal notice', privacy: 'Privacy' },
+    nav: { today: 'Today’s puzzle', days: 'All puzzles', solutions: 'All answers', facts: 'Fact archive', tool: 'Numbers to letters', books: 'Puzzle books (German)', imprint: 'Legal notice', privacy: 'Privacy' },
     levels: {
       easy: 'Each number is a letter: A = 1, B = 2 … Z = 26.',
       hard: 'The same numbers as Easy, but with no separators: 11 could be K or AA.',
@@ -153,7 +153,7 @@ const T = {
       lead: 'A = 1, B = 2 … Z = 26: type numbers and read the letters straight away, or the other way round. Everything happens in your browser, nothing is sent.',
       dirNum: 'Numbers → letters', dirTxt: 'Letters → numbers', dirLabel: 'Direction',
       inNum: 'Your numbers', inTxt: 'Your text', out: 'Result', copy: 'Copy', copied: 'Copied ✓',
-      hintNum: 'Separate numbers with spaces, commas or dashes. Separate words with a slash /, or with a space if you use dashes.',
+      hintNum: 'Separate numbers with spaces, commas or dashes. Separate words with a slash /, or with a space if you use dashes.',
       hintTxt: 'Accents are dropped (É becomes E), Ä, Ö and Ü become AE, OE and UE.',
       opts: 'Settings', alpha: 'Alphabet', alphaN: 'normal: A = 1 … Z = 26', alphaM: 'reversed: A = 26 … Z = 1',
       shift: 'Shift', shiftHelp: '0 = none. With 3, A = 4.',
@@ -182,7 +182,7 @@ const T = {
   fr: {
     name: 'Français', locale: 'fr-FR', og: 'og-fr.png?v=1', ogLocale: 'fr_FR', legalHash: '#fr',
     play: 'Jouer', brandLabel: 'CIPHRO, vers l’énigme du jour', crumbsLabel: 'Fil d’Ariane', langsLabel: 'Cette page en',
-    nav: { today: 'Énigme du jour', days: 'Toutes les énigmes', facts: 'Archive des faits', tool: 'Alphabet en chiffres', books: 'Livres d’énigmes (en allemand)', imprint: 'Mentions légales', privacy: 'Confidentialité' },
+    nav: { today: 'Énigme du jour', days: 'Toutes les énigmes', solutions: 'Toutes les solutions', facts: 'Archive des faits', tool: 'Alphabet en chiffres', books: 'Livres d’énigmes (en allemand)', imprint: 'Mentions légales', privacy: 'Confidentialité' },
     levels: {
       easy: 'Chaque nombre est une lettre : A = 1, B = 2 … Z = 26.',
       hard: 'Les mêmes nombres qu’en Easy, mais sans séparation : 11 peut être K ou AA.',
@@ -222,7 +222,7 @@ const T = {
       lead: 'A = 1, B = 2 … Z = 26 : tape des nombres et lis aussitôt les lettres, ou l’inverse. Tout se passe dans ton navigateur, rien n’est envoyé.',
       dirNum: 'Nombres → lettres', dirTxt: 'Lettres → nombres', dirLabel: 'Sens',
       inNum: 'Tes nombres', inTxt: 'Ton texte', out: 'Résultat', copy: 'Copier', copied: 'Copié ✓',
-      hintNum: 'Sépare les nombres par des espaces, des virgules ou des tirets. Sépare les mots par une barre /, ou par un espace si tu utilises des tirets.',
+      hintNum: 'Sépare les nombres par des espaces, des virgules ou des tirets. Sépare les mots par une barre /, ou par un espace si tu utilises des tirets.',
       hintTxt: 'Les accents disparaissent comme dans les mots croisés : É devient E, Œ devient OE.',
       opts: 'Réglages', alpha: 'Alphabet', alphaN: 'normal : A = 1 … Z = 26', alphaM: 'inversé : A = 26 … Z = 1',
       shift: 'Décalage', shiftHelp: '0 = aucun. Avec 3, A = 4.',
@@ -251,7 +251,7 @@ const T = {
   it: {
     name: 'Italiano', locale: 'it-IT', og: 'og-it.png?v=1', ogLocale: 'it_IT', legalHash: '#it',
     play: 'Gioca oggi', brandLabel: 'CIPHRO, all’enigma di oggi', crumbsLabel: 'Percorso', langsLabel: 'Questa pagina in',
-    nav: { today: 'Enigma di oggi', days: 'Tutti gli enigmi', facts: 'Archivio delle curiosità', tool: 'Alfabeto numerico', books: 'Libri di enigmi (in tedesco)', imprint: 'Note legali', privacy: 'Privacy' },
+    nav: { today: 'Enigma di oggi', days: 'Tutti gli enigmi', solutions: 'Tutte le soluzioni', facts: 'Archivio delle curiosità', tool: 'Alfabeto numerico', books: 'Libri di enigmi (in tedesco)', imprint: 'Note legali', privacy: 'Privacy' },
     levels: {
       easy: 'Ogni numero è una lettera: A = 1, B = 2 … Z = 26.',
       hard: 'Gli stessi numeri di Easy, ma senza divisione: 11 può essere K o AA.',
@@ -291,7 +291,7 @@ const T = {
       lead: 'A = 1, B = 2 … Z = 26: scrivi dei numeri e leggi subito le lettere, o il contrario. Tutto avviene nel tuo browser, non viene inviato nulla.',
       dirNum: 'Numeri → lettere', dirTxt: 'Lettere → numeri', dirLabel: 'Direzione',
       inNum: 'I tuoi numeri', inTxt: 'Il tuo testo', out: 'Risultato', copy: 'Copia', copied: 'Copiato ✓',
-      hintNum: 'Separa i numeri con spazi, virgole o trattini. Separa le parole con una barra /, oppure con uno spazio se usi i trattini.',
+      hintNum: 'Separa i numeri con spazi, virgole o trattini. Separa le parole con una barra /, oppure con uno spazio se usi i trattini.',
       hintTxt: 'Gli accenti spariscono come nelle parole crociate: È diventa E.',
       opts: 'Impostazioni', alpha: 'Alfabeto', alphaN: 'normale: A = 1 … Z = 26', alphaM: 'inverso: A = 26 … Z = 1',
       shift: 'Spostamento', shiftHelp: '0 = nessuno. Con 3, A = 4.',
@@ -333,7 +333,7 @@ const BOOK_PAGE = {
   online: 'Online gibt es jeden Tag vier neue Codes, kostenlos und ohne Anmeldung.',
   list: [
     {
-      id: 'adventskalender', name: 'CIPHRO Adventskalender',
+      id: 'adventskalender', name: 'CIPHRO Adventskalender', badge: 'Jetzt erhältlich',
       fullName: 'CIPHRO Adventskalender: 24 Zahlencodes knacken, 24 wahre Weihnachtsfakten entdecken – das Rätselbuch für die ganze Familie',
       sub: '24 Zahlencodes knacken, 24 wahre Weihnachtsfakten entdecken – das Rätselbuch für die ganze Familie',
       img: 'bilder/ciphro-adventskalender.jpg', imgW: 480, imgH: 622, alt: 'Cover des CIPHRO Adventskalenders: 24 Türchen mit den Zahlen 1 bis 24 und ihren Buchstaben',
@@ -344,7 +344,7 @@ const BOOK_PAGE = {
       url: 'https://amzn.eu/d/0ij969YA', button: 'Bei Amazon ansehen'
     },
     {
-      id: 'tierreich', name: 'CIPHRO Tierreich', soon: 'Erscheint demnächst',
+      id: 'tierreich', name: 'CIPHRO Tierreich', badge: 'Erscheint demnächst', button: 'Bald bei Amazon',   // sobald erhältlich: url eintragen, badge und button ändern
       sub: 'Das Zahlencode-Rätselbuch',
       img: 'bilder/ciphro-tierreich.jpg', imgW: 480, imgH: 621, alt: 'Cover von CIPHRO Tierreich: Pfotenabdrücke und drei Zahlencodes mit der Frage „Welche Tiere verstecken sich hier?“',
       text: ['50 Rätsel, 50 verblüffende Tierfakten, vier Schwierigkeitsgrade: 30 × Easy, 15 × Hard, 4 × Mirror und 1 × Impossible. Welche Tiere verstecken sich hinter den Codes?',

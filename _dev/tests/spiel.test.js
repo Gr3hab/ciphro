@@ -1490,9 +1490,9 @@ test('Impressum und Datenschutz: aus den Einstellungen erreichbar, in allen vier
   assert.deepEqual(await legal('#startCard'), DE);
   // Darüber unsere Kanäle (einfache Links in einem neuen Tab, ohne mitgeschickte Herkunft) und unsere eigenen Seiten
   const follow = sel => page.$$eval(sel + ' .follow a', as => as.map(a => [a.textContent, a.getAttribute('href'), a.target, a.rel]));
-  const FOLLOW = [['Instagram', 'https://www.instagram.com/ciphro.eu/', '_blank', 'noopener noreferrer'], ['TikTok', 'https://www.tiktok.com/@ciphro.eu', '_blank', 'noopener noreferrer'],
-    ['Rätselbücher', 'de/buecher/', '', ''], ['Fakten-Archiv', 'de/fakten/', '', ''], ['Zahlen in Buchstaben', 'de/zahlen-in-buchstaben/', '', '']];
-  for (const [, href] of FOLLOW.slice(2)) assert.ok(fs.existsSync(path.join(__dirname, '..', '..', href, 'index.html')), href);
+  const FOLLOW = [['Rätselbücher', 'de/buecher/', '', ''], ['Fakten-Archiv', 'de/fakten/', '', ''], ['Alle Lösungen', 'de/raetsel/', '', ''], ['Zahlen in Buchstaben', 'de/zahlen-in-buchstaben/', '', ''],
+    ['Instagram', 'https://www.instagram.com/ciphro.eu/', '_blank', 'noopener noreferrer'], ['TikTok', 'https://www.tiktok.com/@ciphro.eu', '_blank', 'noopener noreferrer']];
+  for (const [, href] of FOLLOW.slice(0, 4)) assert.ok(fs.existsSync(path.join(__dirname, '..', '..', href, 'index.html')), href);
   assert.deepEqual(await follow('#startCard'), FOLLOW);
   assert.ok(await page.isVisible('#startCard .follow a[href^="https://www.instagram.com/"]'));
   await page.click('#startBtn');
@@ -1534,7 +1534,7 @@ test('Impressum und Datenschutz: aus den Einstellungen erreichbar, in allen vier
     [['Legal notice', 'impressum.html#en'], ['Privacy', 'datenschutz.html#en']]);
   // Die Bücher gibt es nur auf Deutsch: Das steht dabei. Fakten und Übersetzer in der Sprache des Spiels
   assert.deepEqual(await page.$$eval('#settingsBody .follow a:not([target])', as => as.map(a => [a.textContent, a.getAttribute('href'), a.hreflang])),
-    [['Puzzle books (German)', 'de/buecher/', 'de'], ['Fact archive', 'en/facts/', ''], ['Numbers to letters', 'en/numbers-to-letters/', '']]);
+    [['Puzzle books (German)', 'de/buecher/', 'de'], ['Fact archive', 'en/facts/', ''], ['All answers', 'en/puzzles/', ''], ['Numbers to letters', 'en/numbers-to-letters/', '']]);
   // Vom Spiel ins Fakten-Archiv und zurück
   await page.click('#settingsBody .follow a[href="en/facts/"]');
   await page.waitForURL(/\/en\/facts\/$/);
@@ -1919,8 +1919,9 @@ test('Große Schrift am Handy (Seitenzoom 130–150 %): Kopf, Werkzeuge, Sprachw
     await page.click('#startBtn');
     const box = sel => page.$eval(sel, e => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; });
     const brandKids = await page.$$eval('.brand > *', es => es.map(e => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.left + e.scrollWidth, top: r.top, bottom: r.bottom }; }));
-    const icons = await box('#menu');
-    brandKids.forEach(b => assert.ok(!overlap(b, icons), `${width}px: Titel oder Datum unter den Symbolen`));
+    const icons = await page.$$eval('#menu .ib', es => es.map(e => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; }));
+    assert.equal(icons.length, 4);
+    brandKids.forEach(b => icons.forEach(i => assert.ok(!overlap(b, i), `${width}px: Titel oder Datum unter den Symbolen`)));
     const tools = await page.$$eval('#tools > .tool', ts => ts.filter(t => t.offsetParent).map(t => { const r = t.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, fits: t.scrollWidth <= t.clientWidth + 1, id: t.id }; }));
     tools.forEach(t => assert.ok(t.fits, `${width}px: ${t.id} abgeschnitten`));
     for (let i = 0; i < tools.length; i++) for (let j = i + 1; j < tools.length; j++) assert.ok(!overlap(tools[i], tools[j]), `${width}px: ${tools[i].id} überlappt ${tools[j].id}`);

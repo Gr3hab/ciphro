@@ -8,6 +8,7 @@ const path = require('path');
 const S = require('../tools/seiten.js');
 const X = require('../tools/seiten-texte.js');
 const { NF, setup, issueNumber } = require('./browser');
+const { schief } = require('./symmetrie');
 
 const ROOT = path.join(__dirname, '..', '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -80,7 +81,7 @@ test('Jede Seite: Titel, Beschreibung, canonical, Sprachfassungen, Brotkrümel, 
 
 test('Tagesseite: vier Codes wie im Spiel, Lösung zugeklappt mit Erklärung und Quelle, Links ins Spiel', () => {
   for (const l of L) for (const n of [1, 8, 19, NEWEST]) {
-    const f = `${l}/${X.SLUG[l].days}/${n}/index.html`, s = GEN[f], day = NF.buildDay(NF.keyOfNumber(n), l);
+    const f = `${l}/${X.SLUG[l].days}/${n}/index.html`, s = GEN[f].replace(/\u00a0/g, ' '), day = NF.buildDay(NF.keyOfNumber(n), l);
     assert.ok(s, f);
     for (const m of NF.MODES.map(x => x.id)) {
       const p = day.puzzles[m];
@@ -98,6 +99,8 @@ test('Tagesseite: vier Codes wie im Spiel, Lösung zugeklappt mit Erklärung und
       assert.ok(sec.includes(`href="/${l}/${X.SLUG[l].facts}/${X.TOPIC[p.fact.topic].slug[l]}/"`), `${f} ${m} Thema`);
     }
   }
+  // Französisch: Satzzeichen rutschen nie allein in die nächste Zeile
+  for (const f of HTML.filter(x => x.startsWith('fr/'))) assert.doesNotMatch(GEN[f].slice(GEN[f].indexOf('<main>'), GEN[f].indexOf('</main>')).replace(/<[^>]*>/g, ''), / [:;!?»]/, f);
   // Datum in der Sprache der Seite
   assert.match(GEN['de/raetsel/1/index.html'], /Mittwoch, 21\. Oktober 2026/);
   assert.match(GEN['en/puzzles/1/index.html'], /Wednesday,? 21 October 2026/);
@@ -138,6 +141,7 @@ test('Spiel und Seiten passen zusammen: Ordnernamen, Links im Spiel ohne JavaScr
   for (const l of L) {
     assert.ok(pages.includes(`facts: ['${l}/${X.SLUG[l].facts}/'`), `PAGES.${l}.facts passt nicht zu seiten-texte.js`);
     assert.ok(pages.includes(`tool: ['${l}/${X.SLUG[l].tool}/'`), `PAGES.${l}.tool passt nicht zu seiten-texte.js`);
+    assert.ok(pages.includes(`days: ['${l}/${X.SLUG[l].days}/', '${X.T[l].nav.solutions}'`), `PAGES.${l}.days passt nicht zu seiten-texte.js`);
     // Text ohne JavaScript verlinkt Archiv, Fakten, Übersetzer, Bücher
     const nojs = read(`${l}/index.html`).match(/<div class="nojs" id="nojs">([\s\S]*?)<\/div>/)[1];
     for (const k of ['days', 'facts', 'tool']) assert.ok(nojs.includes(`href="https://ciphro.eu/${l}/${X.SLUG[l][k]}/"`), `${l} nojs ${k}`);
@@ -286,4 +290,28 @@ test('Fakten, Themen, alle Rätsel und Bücher laden ohne Fehler und passen aufs
     }
     await page.context().close();
   }
+});
+
+test('Alle Seiten sind spiegelgleich und stehen in der Fenstermitte, auch mit Rollbalken wie unter Windows', async () => {
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+  const problems = [];
+  try {
+    const pages = L.flatMap(l => [`${l}/${X.SLUG[l].tool}/`, `${l}/${X.SLUG[l].days}/`, `${l}/${X.SLUG[l].days}/${NEWEST}/`, `${l}/${X.SLUG[l].days}/1/`, `${l}/${X.SLUG[l].facts}/`, `${l}/${X.SLUG[l].facts}/${X.TOPIC.weltall.slug[l]}/`])
+      .concat(X.BOOKS + '/', 'impressum.html', 'datenschutz.html', '404.html');
+    for (const width of [1280, 390, 320]) {
+      const ctx = await browser.newContext({ viewport: { width, height: 720 }, serviceWorkers: 'block' });
+      const page = await ctx.newPage();
+      for (const u of pages) {
+        await page.goto(env.srv.url + u);
+        await page.evaluate(() => { document.querySelectorAll('details').forEach(d => { d.open = true; }); return document.fonts.ready; });
+        (await page.evaluate(schief, 'body')).forEach(p => problems.push(`${width} px ${u}: ${p}`));
+        const r = await page.evaluate(() => { const m = document.querySelector('main').getBoundingClientRect(); return [(m.left + m.right) / 2 - innerWidth / 2, innerWidth - document.documentElement.clientWidth, document.documentElement.scrollWidth - document.documentElement.clientWidth]; });
+        if (Math.abs(r[0]) > 1) problems.push(`${width} px ${u}: ${r[0].toFixed(1)} px neben der Fenstermitte (Rollbalken ${r[1]} px)`);
+        if (r[2] > 0) problems.push(`${width} px ${u}: ragt seitlich hinaus`);
+      }
+      await ctx.close();
+    }
+  } finally { await browser.close(); }
+  assert.deepEqual(problems, []);
 });
