@@ -121,11 +121,11 @@ test('Layout: sehr kleines Handy quer bittet ums Drehen und hält die Uhr an', a
 test('Layout: Kurz-Einstieg passt ohne Scrollen auf ein kleines Handy (320×568), in jeder Sprache', async () => {
   for (const [lang, word] of [['de', 'EIS'], ['en', 'CAT'], ['fr', 'MER'], ['it', 'SOLE']]) {
     const page = await openPage(env, { width: 320, height: 568, store: null, mobile: true, locale: LOCALE[lang] });
-    const fits = await page.evaluate(() => { const d = document.getElementById('introDlg'); return d.scrollHeight <= d.clientHeight + 1; });
+    const fits = await page.evaluate(() => { const d = document.getElementById('introBody'); return d.scrollHeight <= d.clientHeight + 1; });
     assert.ok(fits, `${lang}: Kurz-Einstieg muss ohne Scrollen sichtbar sein`);
     assert.deepEqual(await measure(page), [], lang);
     for (const L of word) await page.click(`#introBody [data-demo="${L}"]`);
-    const fits2 = await page.evaluate(() => { const d = document.getElementById('introDlg'); return d.scrollHeight <= d.clientHeight + 1; });
+    const fits2 = await page.evaluate(() => { const d = document.getElementById('introBody'); return d.scrollHeight <= d.clientHeight + 1; });
     assert.ok(fits2, `${lang}: Erfolgsmeldung muss ohne Scrollen sichtbar sein`);
     await page.context().close();
   }
@@ -135,7 +135,7 @@ test('Layout: Anleitung passt zugeklappt ohne Scrollen auf ein kleines Handy (32
   for (const locale of Object.values(LOCALE)) {
     const page = await openPage(env, { width: 320, height: 568, locale, mobile: true });
     await page.click('#helpBtn');
-    const fits = await page.evaluate(() => { const d = document.getElementById('helpDlg'); return d.scrollHeight <= d.clientHeight + 1; });
+    const fits = await page.evaluate(() => { const d = document.getElementById('helpBody'); return d.scrollHeight <= d.clientHeight + 1; });
     assert.ok(fits, locale);
     await page.context().close();
   }
@@ -229,4 +229,84 @@ test('Layout: Karopapier geht mit ganzen Kästchen auf (gleicher Rand links und 
       await page.context().close();
     }
   }
+});
+
+// Spiegelgleich um die Mittelachse (Wunsch von Lukas, 25. Dezember 2026: „alles soll perfekt symmetrisch sein“).
+// Gemessen wird in der Seite: Abstand links und rechts von allem, was sichtbar ist, höchstens 1 Pixel verschieden.
+function schief(rootSel) {
+  const root = document.querySelector(rootSel), R = root.getBoundingClientRect(), axis = (R.left + R.right) / 2, out = [];
+  const name = el => `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.className && typeof el.className === 'string' ? '.' + el.className.trim().replace(/\s+/g, '.') : ''} „${(el.textContent || '').trim().slice(0, 24)}“`;
+  const vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !el.closest('.sr'); };
+  const mid = (l, r, what) => { const d = (l + r) / 2 - axis; if (Math.abs(d) > 1) out.push(`${what}: ${d.toFixed(1)} px neben der Mitte`); };
+  // Text: jede Zeile mittig
+  root.querySelectorAll('h2, h3, p, .eyebrow, .res-label, .res-time, .sc-mode, .sc-meta, .set > label').forEach(el => {
+    if (!vis(el) || el.closest('.more-list')) return;
+    const rg = document.createRange(); rg.selectNodeContents(el);
+    const lines = {};
+    [...rg.getClientRects()].filter(r => r.width > 1).forEach(r => { const k = Object.keys(lines).find(y => Math.abs(y - (r.top + r.bottom) / 2) < 9) || (r.top + r.bottom) / 2; const x = lines[k] || (lines[k] = [r.left, r.right]); x[0] = Math.min(x[0], r.left); x[1] = Math.max(x[1], r.right); });
+    Object.values(lines).forEach(([l, r]) => mid(l, r, name(el)));
+  });
+  // Gruppen: links und rechts gleich viel Platz, Felder und Knöpfe darin gleich breit
+  root.querySelectorAll('.seg, .actions-row, .actions-col, .actions, .links, .stats, .week, .table, .days, .day, .more-list, .demo2, .demo-keys, .intro-foot, input[type=url], textarea, .set > .btn, .dlg > .btn, #startBtn').forEach(el => { if (vis(el)) { const r = el.getBoundingClientRect(); mid(r.left, r.right, name(el)); } });
+  root.querySelectorAll('.seg, .actions-row, .actions').forEach(el => { const w = [...el.children].map(c => c.getBoundingClientRect().width); if (w.length && Math.max(...w) - Math.min(...w) > 1) out.push(`${name(el)}: ungleich breit ${w.map(x => x.toFixed(1)).join(' / ')}`); });
+  // Links: Paare liegen spiegelgleich, ein einzelner Link genau in der Mitte
+  root.querySelectorAll('.follow, .legal').forEach(el => {
+    const rows = {};
+    [...el.children].forEach(a => { const r = a.getBoundingClientRect(), k = Object.keys(rows).find(y => Math.abs(y - (r.top + r.bottom) / 2) < 6) || (r.top + r.bottom) / 2; (rows[k] || (rows[k] = [])).push((r.left + r.right) / 2); });
+    Object.values(rows).forEach(c => { const m = c.reduce((a, b) => a + b, 0) / c.length; mid(m, m, name(el)); if (c.length > 2) out.push(name(el) + ': mehr als zwei Links in einer Zeile'); });
+  });
+  return out;
+}
+
+test('Layout: alle Fenster, Startkarte und Ergebnis sind spiegelgleich, auch mit Rollbalken wie unter Windows', async () => {
+  const { chromium } = require('playwright');
+  const withBars = { ...env, browser: await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }) };
+  const problems = [];
+  try {
+    for (const [width, height, langs] of [[1280, 700, ['de', 'fr']], [390, 760, ['de', 'en', 'fr', 'it']], [320, 640, ['de', 'fr']]]) {
+      for (const lang of langs) {
+        const page = await openPage(withBars, { width, height, locale: LOCALE[lang], mobile: width < 600 });
+        const check = async (sel, what) => (await page.evaluate(schief, sel)).forEach(p => problems.push(`${width} px ${lang} ${what}: ${p}`));
+        // Der Rollbalken ist wirklich da (sonst prüft dieser Test nichts)
+        if (width === 1280) {
+          await page.click('#settingsBtn');
+          assert.ok(await page.evaluate(() => { const d = document.getElementById('settingsBody'); return d.scrollHeight > d.clientHeight && d.offsetWidth - d.clientWidth >= 10; }), 'Rollbalken sichtbar');
+          await page.click('#settingsDlg [data-close]');
+        }
+        await check('#startCard', 'Startkarte');
+        await page.click('#tab-impossible');
+        await check('#startCard', 'Startkarte Impossible');
+        await page.click('#ruleBtn'); await check('#ruleDlg', 'Regel'); await page.click('#ruleDlg [data-close]');
+        await page.click('#tab-easy');
+        for (const [btn, dlg] of [['#settingsBtn', '#settingsDlg'], ['#archiveBtn', '#archiveDlg'], ['#helpBtn', '#helpDlg'], ['#statsBtn', '#statsDlg']]) {
+          await page.click(btn); await check(dlg, dlg);
+          // Titel und Schließen bleiben beim Scrollen sichtbar
+          assert.ok(await page.evaluate(d => { const b = document.querySelector(d + ' .dlg'), x = document.querySelector(d + ' .dlg-head .ib'); b.scrollTop = 99999; const r = x.getBoundingClientRect(), o = b.getBoundingClientRect(); return r.top >= o.top && r.bottom <= o.bottom; }, dlg), `${width} ${lang} ${dlg}: Schließen bleibt sichtbar`);
+          await page.click(dlg + ' .dlg-head [data-close]');
+        }
+        // Mit der Tastatur durch die Einstellungen: Nur der Inhalt scrollt, der Rahmen verschiebt sich nie
+        await page.click('#settingsBtn');
+        await page.focus('#countToggleOff'); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowRight');
+        const shift = await page.evaluate(() => { const d = document.getElementById('settingsDlg'); return [d.scrollTop, d.scrollLeft, d.scrollHeight - d.clientHeight]; });
+        if (shift[0] || shift[1] || shift[2] > 1) problems.push(`${width} px ${lang}: Rahmen der Einstellungen verschiebbar (${shift})`);
+        assert.equal(await page.isChecked('#countToggleOff'), true);
+        await page.click('#settingsDlg .dlg-head [data-close]');
+        await page.click('#helpBtn'); await page.click('#helpBody [data-act="replayIntro"]');
+        await check('#introDlg', 'Kurz-Einstieg');
+        for (const L of { de: 'EIS', en: 'CAT', fr: 'MER', it: 'SOLE' }[lang]) await page.click(`#introBody [data-demo="${L}"]`);
+        await check('#introDlg', 'Kurz-Einstieg geschafft');
+        await page.click('#introGo');
+        if (await page.isVisible('#startBtn')) await page.click('#startBtn');
+        for (const w of await page.evaluate(l => Array.from(NF.buildDay(NF.keyOfNumber(+document.getElementById('issue').textContent.match(/#(\d+)/)[1]), l).puzzles.easy.words, x => x.plain), lang)) await page.keyboard.type(w);
+        await page.waitForSelector('#result:not([hidden])');
+        await check('#result', 'Ergebnis');
+        // Die Spielfläche liegt genau unter den Stufen, mit und ohne Rollbalken
+        const off = await page.evaluate(() => { const a = document.querySelector('.modes').getBoundingClientRect(), b = document.getElementById('result').getBoundingClientRect(); return [b.left - a.left, a.right - b.right]; });
+        if (off.some(x => Math.abs(x) > 1)) problems.push(`${width} px ${lang}: Ergebnis nicht bündig mit den Stufen (${off.map(x => x.toFixed(1))})`);
+        assert.deepEqual(page.errors || [], []);
+        await page.context().close();
+      }
+    }
+  } finally { await withBars.browser.close(); }
+  assert.deepEqual(problems, []);
 });

@@ -145,7 +145,9 @@ a{color:var(--ink)}
 
 /* Bühne: Startkarte, Pause, Rätselblatt, Ergebnis */
 .stage:focus-visible{outline-offset:-2px}
-.stage{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:14px;padding-bottom:12px;overscroll-behavior:contain}
+.stage{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:14px;padding-bottom:12px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--cellline) transparent}
+/* Rollbalken am Computer: links und rechts gleich viel Platz, außerhalb der Spalte. So bleibt alles genau unter Kopf und Stufen (--sb misst das Skript, am Handy 0) */
+@supports (scrollbar-gutter:stable both-edges){ .stage{scrollbar-gutter:stable both-edges;margin-inline:calc(var(--sb, 0px) * -1)} }
 .sheet{
   --cell:24px;
   background-color:var(--sheet);
@@ -208,43 +210,48 @@ a{color:var(--ink)}
 
 .card{
   flex:none;background-color:var(--sheet);
-  background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size:24px 24px;border:1px solid var(--line);border-radius:3px;padding:20px 18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start
+  /* Karopapier links und rechts gleich, zur Mitte hin weiß: Dort steht der Text */
+  background-image:linear-gradient(90deg, transparent, var(--sheet) 16%, var(--sheet) 84%, transparent), linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:100% 100%, 24px 24px, 24px 24px;background-position:0 0, 0 0, 50% 0;border:1px solid var(--line);border-radius:3px;padding:20px 18px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center
 }
 .card .sc-mode{font-family:var(--display);font-weight:800;font-size:1.6rem;line-height:1.1}
 .card .sc-meta{font-size:.92rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.card p{margin:0;max-width:60ch;background:var(--sheet)}
+.card p{margin:0;max-width:60ch;text-wrap:balance}
+.card .links{align-self:stretch;margin:8px -18px -20px;padding:8px 18px 10px;background:var(--sheet);border-radius:0 0 2px 2px}
 .card .ex{font-family:var(--display);font-size:.82rem;font-weight:500;color:var(--ink)}
 .card .note{font-size:.9rem;color:var(--muted)}
-.card .tip{font-size:.92rem;border-left:3px solid var(--marker);padding-left:10px}
+.card .tip{font-size:.92rem}
+.tip{border-inline:3px solid var(--marker);padding-inline:12px}
 .card .small{font-size:.85rem;color:var(--muted)}
-.card .toeasy{min-height:36px;padding:0;margin-top:-6px;color:var(--ink);text-align:left}
+.card .toeasy{min-height:36px;padding:0;margin-top:-6px;color:var(--ink)}
 .card .toeasy svg{width:16px;height:16px}
-.pausecard{align-items:center;text-align:center;padding-block:34px}
+.pausecard{padding-block:34px}
 .pausecard .ptitle{font-family:var(--display);font-weight:800;font-size:1.45rem;display:flex;align-items:center;gap:10px}
 .pausecard .ptitle svg{width:24px;height:24px;color:var(--ink)}
 
 /* Ergebnis */
-.result{flex:none;display:flex;flex-direction:column;gap:12px;border-top:2px solid var(--text);padding-top:14px}
+.result{position:relative;flex:none;display:flex;flex-direction:column;gap:12px;border-top:2px solid var(--text);padding-top:14px;text-align:center}
 .res-label{font-family:var(--display);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.res-score{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
-.res-time{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:2.1rem;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
-.res-time svg{width:24px;height:24px;color:var(--ok);align-self:center}
+.res-score{display:flex;flex-direction:column;align-items:center;gap:5px}
+.res-time{font-family:var(--display);font-weight:800;font-size:2.1rem;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.result:has(> .res-check){margin-top:8px;padding-top:24px;scroll-margin-top:20px}
+.res-check{position:absolute;top:-1px;left:50%;width:34px;height:34px;transform:translate(-50%,-50%);display:grid;place-items:center;border:2px solid var(--text);border-radius:50%;background:var(--paper);color:var(--ok)}
+.res-check svg{width:20px;height:20px}
 .res-help{color:var(--muted);font-weight:700}
-.res-squares{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}
+.res-squares{display:flex;flex-direction:column;align-items:center;gap:2px}
 .res-squares .sq{font-size:1.15rem;letter-spacing:.06em;line-height:1.3}
 .res-sum{font-size:.88rem;color:var(--muted)}
 .result .fact{margin:0;font-size:clamp(1.22rem, 4.6vw, 1.55rem);font-weight:700;line-height:1.32;text-wrap:balance}
 .result .fact span{background:linear-gradient(transparent 62%, var(--hl) 62%, var(--hl) 94%, transparent 94%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.result .more{margin:0;color:var(--muted);max-width:62ch}
+.result .more{margin:0 auto;color:var(--muted);max-width:62ch;text-wrap:pretty}
 .result .src{margin:0;font-size:.86rem;color:var(--muted)}
 .result .eyebrow{margin-bottom:6px}
 .result .daydone{margin:0;font-weight:700}
 .result .streak{margin:0;font-size:.92rem}
 .result .streak.note{color:var(--muted)}
-.result .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
-.result .consent{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:10px;max-width:62ch}
-.result .consent p{margin:0;font-size:.92rem}
+.result .actions{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 150px), 1fr));gap:8px;margin-top:2px}
+.result .consent{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.result .consent p{margin:0;font-size:.92rem;text-wrap:balance}
 .result .consent .small{color:var(--muted);font-size:.86rem}
 .result .consent .actions{margin:0}
 .countdown{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
@@ -262,7 +269,7 @@ a{color:var(--ink)}
 
 /* Unten: Tipps und Tastatur */
 .dock{flex:none;display:flex;flex-direction:column;gap:8px;padding-block:6px 10px;border-top:1px solid var(--line);background:var(--paper)}
-.tools{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
+.tools{display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:6px}
 .tool{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:4px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--sheet);font-weight:700;font-size:.88rem;cursor:pointer;color:var(--text);white-space:nowrap;min-width:0}
 .tool:hover:not(:disabled){border-color:var(--ink)}
 .tool svg{width:17px;height:17px;flex:none}
@@ -309,6 +316,12 @@ a{color:var(--ink)}
   .dock{margin-left:calc(4px - var(--gl));margin-right:calc(4px - var(--gr))}
   .dock > .tools,.dock > .confirm,.dock > .coach{margin-left:calc(var(--gl) - 4px);margin-right:calc(var(--gr) - 4px)}
 }
+/* Tipp, Schlüssel, Auflösen gleich breit: Am Handy stehen die drei Tipp-Punkte mittig unter dem Wort statt daneben */
+@media (max-width:430px), (orientation: landscape) and (max-height: 520px) and (min-width: 640px){
+  #hintBtn{position:relative;padding-bottom:12px}
+  #hintBtn .pips{position:absolute;left:0;right:0;bottom:5px;margin:0;justify-content:center}
+  #hintBtn .pips i{width:6px;height:6px}
+}
 @media (max-width:360px){ .app{--gl:max(12px, env(safe-area-inset-left, 0px));--gr:max(12px, env(safe-area-inset-right, 0px))} }
 @media (max-width:380px){
   .brand h1{font-size:1.08rem}
@@ -326,8 +339,9 @@ a{color:var(--ink)}
   .kb{--kgap:3px}
   .k > button{font-size:1rem}
   .card{padding:16px 14px}
+  .card .links{margin:8px -14px -16px;padding-inline:14px}
 }
-@media (max-width:380px){ .dlg .eyebrow:not(.keep){display:none} .dlg{padding:16px 14px 18px;gap:12px} }
+@media (max-width:380px){ .dlg .eyebrow:not(.keep){display:none} }
 @media (max-width:300px){
   /* Große Schrift am Handy (Chrome zoomt die Seite mit) oder sehr schmale Geräte: nichts überlappt */
   .issue{white-space:normal;line-height:1.25}
@@ -380,23 +394,32 @@ a{color:var(--ink)}
 }
 
 /* Dialoge */
-dialog{border:1px solid var(--line);border-radius:12px;background:var(--sheet);color:var(--text);padding:0;width:min(470px, calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+/* Alle Fenster sind spiegelgleich um eine Mittelachse gebaut: Titel, Überschriften und Texte mittig, Knöpfe und Links
+   über die volle Breite oder in zwei gleich breiten Hälften. Der Rollbalken (Computer) bekommt links denselben Platz wie
+   rechts, und der Rahmen schneidet ihn an den runden Ecken ab. Titel und Schließen bleiben beim Scrollen stehen. */
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--sheet);color:var(--text);padding:0;width:min(480px, calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:var(--scrim)}
-.dlg{padding:18px 18px 20px;display:flex;flex-direction:column;gap:14px}
-.dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dlg{position:relative;flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable both-edges;scrollbar-width:thin;scrollbar-color:var(--cellline) transparent;
+  padding:18px 18px 20px;display:flex;flex-direction:column;gap:14px;text-align:center}
+.dlg > *{flex:none}
+.dlg:has(> .dlg-head){padding-top:0;scroll-padding-top:76px}
+.dlg-head{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;gap:8px;padding:14px 0 12px;background:var(--sheet);border-bottom:1px solid var(--line)}
+.dlg-head > :first-child{grid-column:2;grid-row:1}
+.dlg-head > .ib{grid-column:3;grid-row:1;justify-self:end}
 .dlg h2:focus{outline:none}
 .dlg h2{margin:0;font-family:var(--display);font-size:1.05rem;font-weight:800}
-.dlg h3{margin:0 0 6px;font-size:.76rem;font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.dlg p{margin:0}
+.dlg h3{margin:0 0 8px;font-size:.76rem;font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dlg p{margin:0;text-wrap:balance}
+@media (max-width:380px){ .dlg-head{grid-template-columns:34px minmax(0,1fr) 34px;gap:4px} .dlg h2{font-size:.96rem;text-wrap:balance} }
 .small{font-size:.88rem;color:var(--muted)}
 .lead{font-size:1.02rem}
 .eyebrow{font-family:var(--display);font-size:.68rem;font-weight:700;letter-spacing:.09em;color:var(--ink);margin-bottom:4px;text-transform:uppercase}
 .stats{display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:8px;text-align:center}
 .stats .n{font-family:var(--display);font-size:1.6rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .stats .l{font-size:.76rem;color:var(--muted);line-height:1.25;margin-top:4px}
-.table{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px 14px;align-items:center;font-size:.92rem}
+.table{display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:8px;align-items:center;font-size:.92rem;font-variant-numeric:tabular-nums}
 .table .h{font-size:.74rem;color:var(--muted);line-height:1.2}
-.table .r{text-align:right;font-variant-numeric:tabular-nums}
 .week{display:grid;grid-template-columns:repeat(7, minmax(0,1fr));gap:6px;text-align:center}
 .wd{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.72rem;color:var(--muted)}
 .wd .q{display:grid;grid-template-columns:repeat(2, 12px);gap:3px}
@@ -405,9 +428,11 @@ dialog::backdrop{background:var(--scrim)}
 .wd .q i.a{background:transparent;box-shadow:inset 0 0 0 2px var(--marker)}
 .wd .q i.v{background:transparent;box-shadow:inset 0 0 0 1.5px var(--pencil)}
 .wd.today{color:var(--ink);font-weight:700}
-.seg{display:grid;grid-template-columns:repeat(3, minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.seg label{display:flex;align-items:center;justify-content:center;min-height:42px;cursor:pointer;font-weight:700;font-size:.92rem;border-right:1px solid var(--line)}
-.seg label:last-child{border-right:0}
+.seg{display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.seg label{position:relative;display:flex;align-items:center;justify-content:center;min-height:42px;cursor:pointer;font-weight:700;font-size:.92rem;background:var(--sheet)}
+.seg:not(.four) label:first-child{border-radius:7px 0 0 7px}
+.seg:not(.four) label:last-child{border-radius:0 7px 7px 0}
+@media (min-width:301px){ .seg.four label:first-child{border-radius:7px 0 0 7px} .seg.four label:last-child{border-radius:0 7px 7px 0} }
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg input:checked + span{color:var(--ink)}
 .seg label:has(input:checked){background:var(--curbg);box-shadow:inset 0 0 0 1.5px var(--ink)}
@@ -417,10 +442,15 @@ dialog::backdrop{background:var(--scrim)}
 .seg.four label{padding-inline:2px;text-align:center;font-size:.86rem}
 .seg.four.slim label{font-size:.84rem}
 .seg.slim label{min-height:36px;font-size:.88rem}
-@media (max-width:300px){ .seg.four{grid-template-columns:repeat(2, minmax(0,1fr))} .seg.four label:nth-child(2){border-right:0} .seg.four label:nth-child(-n+2){border-bottom:1px solid var(--line)} }
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.row input[type="checkbox"]{width:44px;height:26px;accent-color:var(--ink);cursor:pointer;flex:none}
-.days{display:flex;flex-direction:column;gap:6px;max-height:min(56dvh, 460px);overflow-y:auto;padding-right:2px}
+@media (max-width:300px){ .seg.four{grid-template-columns:repeat(2, minmax(0,1fr))} }
+.seg label:has(input:disabled){cursor:not-allowed;color:var(--muted)}
+/* Einstellungen: jeder Abschnitt gleich gebaut, Überschrift, Auswahl, Erklärung */
+#settingsBody{gap:24px}
+#statsBody{gap:20px}
+.set{display:flex;flex-direction:column;gap:8px}
+.set h3{margin:0}
+.set .seg input:disabled + span{opacity:.6}
+.days{display:flex;flex-direction:column;gap:6px}
 .day{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--sheet);cursor:pointer;text-align:left}
 .day:hover{border-color:var(--ink)}
 .day .t{font-weight:700}
@@ -430,33 +460,37 @@ dialog::backdrop{background:var(--scrim)}
 .marks .s{background:var(--marker);color:var(--marker-text)}
 .marks .v{background:transparent;box-shadow:inset 0 0 0 1px var(--pencil);color:var(--pencil)}
 .marks .p{box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink);background:transparent}
-@media (max-width:300px){ .stats{grid-template-columns:repeat(2, minmax(0,1fr));row-gap:12px} .day{grid-template-columns:minmax(0,1fr);gap:6px} .dlg-head > :first-child{min-width:0} .dlg h2{font-size:.85rem;overflow-wrap:anywhere} .dlg-head{gap:8px} }
+@media (max-width:300px){ .stats{grid-template-columns:repeat(2, minmax(0,1fr));row-gap:12px} .day{grid-template-columns:minmax(0,1fr);gap:6px} .dlg h2{font-size:.85rem;overflow-wrap:anywhere} .dlg-head{grid-template-columns:0 minmax(0,1fr) auto;gap:4px} }
 textarea{width:100%;font:inherit;font-size:.95rem;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);color:var(--text);resize:vertical}
 .legend{font-size:.84rem;color:var(--muted)}
-.actions-row{display:flex;flex-wrap:wrap;gap:8px}
-.paste{display:flex;gap:8px;margin-top:4px}
-.paste input{flex:1;min-width:0;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--sheet);color:var(--text);font:inherit;font-size:16px}
-.set-move .actions-row{margin:2px 0 10px}
+/* Knöpfe nebeneinander: gleich breite Hälften. Ist es zu schmal, untereinander über die volle Breite */
+.actions-row{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 170px), 1fr));gap:8px}
+.actions-col{display:flex;flex-direction:column;gap:4px}
+.set input[type="url"]{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--sheet);color:var(--text);font:inherit;font-size:16px;text-align:center}
+.set-move label{margin-top:6px}
 #moveMsg:empty{display:none}
-.legal,.follow{margin:14px 0 0;text-align:center}
-.legal a,.follow a{color:var(--muted);display:inline-block;padding:8px 4px}
-.follow{line-height:1.2}
-.follow+.legal{margin-top:0}
+/* Links unter Startkarte, Ergebnis und Einstellungen: zwei gleich breite Spalten, ein einzelner Link steht in der Mitte */
+.links{border-top:1px solid var(--line);padding-top:10px;line-height:1.25;text-align:center}
+.follow,.legal{max-width:26.5rem;margin-inline:auto;display:grid;grid-template-columns:repeat(2, minmax(0,1fr));justify-items:center;align-items:center;column-gap:8px}
+.links a{color:var(--muted);display:inline-flex;align-items:center;min-height:38px;padding:4px 6px;text-wrap:balance}
+.links a:last-child:nth-child(odd){grid-column:1 / -1}
 
 /* Anleitung: kurz, Details zum Aufklappen */
-.more-list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.more-list{display:flex;flex-direction:column;border-top:1px solid var(--line);text-align:left}
 .more-list details{border-bottom:1px solid var(--line)}
 .more-list summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;font-weight:700}
-@media (max-height:640px){ .more-list summary{min-height:38px} #helpBody{gap:10px} }
+#helpBody .actions-row{grid-template-columns:repeat(2, minmax(0,1fr))}
+@media (max-height:640px){ .more-list summary{min-height:38px} #helpBody{gap:10px} .dlg-head{padding-block:9px 8px} }
 .more-list summary::-webkit-details-marker{display:none}
 .more-list summary::after{content:"+";font-family:var(--display);font-weight:700;color:var(--ink);font-size:1.1rem}
 .more-list details[open] summary::after{content:"−"}
 .more-list .body{padding:0 0 12px;display:flex;flex-direction:column;gap:8px;font-size:.95rem}
 .more-list ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:5px}
+.more-list p{text-wrap:wrap}
 .more-list .ex{font-family:var(--display);font-size:.78rem;color:var(--ink)}
 
 /* Kurz-Einstieg mit Übungs-Code */
-.demo2{position:relative;align-self:flex-start;display:flex;gap:6px;background-color:var(--sheet);background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);background-size:22px 22px;border:1px solid var(--line);padding:12px 14px;border-radius:3px}
+.demo2{position:relative;align-self:center;display:flex;gap:6px;background-color:var(--sheet);background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);background-size:22px 22px;border:1px solid var(--line);padding:12px 14px;border-radius:3px}
 .demo2 .dc{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}
 .demo2 b{font-family:var(--display);font-weight:700;font-size:1.05rem;color:var(--ink);line-height:1.2;position:relative;z-index:1}
 .demo2 .c{width:44px;height:44px;font-size:1.4rem;position:relative;z-index:1}
@@ -476,7 +510,7 @@ textarea{width:100%;font:inherit;font-size:.95rem;padding:10px;border:1px solid 
 @media (max-height:640px){ .demo2 .c{width:40px;height:40px} .dk{height:46px} #introBody{gap:10px} }
 .win{display:flex;flex-direction:column;gap:6px}
 #introBody .free{margin-top:-8px}
-.intro-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-4px -8px -6px}
+.intro-foot{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));align-items:center;gap:8px;margin:-4px 0 -6px}
 .intro-foot .btn{min-height:40px}
 .win strong{font-family:var(--display);font-size:1.02rem}
 
@@ -708,7 +742,7 @@ const STR = {
       st: { solved: 'gelöst', revealed: 'aufgelöst', playing: 'angefangen', open: 'offen' }, repeat: r => `Wiederholung von #${r}` },
     legal: { imprint: 'Impressum', privacy: 'Datenschutz', hash: '' },
     book: 'Rätselbücher',
-    settings: { title: 'Einstellungen', theme: 'Design', system: 'System', light: 'Hell', dark: 'Dunkel', themeNote: 'System: hell oder dunkel, je nachdem, wie dein Handy oder Computer eingestellt ist.', language: 'Sprache',
+    settings: { title: 'Einstellungen', on: 'An', off: 'Aus', theme: 'Design', system: 'System', light: 'Hell', dark: 'Dunkel', themeNote: 'System: hell oder dunkel, je nachdem, wie dein Handy oder Computer eingestellt ist.', language: 'Sprache',
       haptics: 'Vibration', hapticsNote: 'Das Handy vibriert kurz bei jedem Tastendruck. Auf Android auch bei richtigen und falschen Wörtern.',
       keys: 'Zahlen auf der Tastatur', keysNote: 'Bei Easy, Hard und Mirror. Wer ein Rätsel ganz ohne sie knackt, bekommt beim Teilen einen ⭐.',
       count: 'Anonym mitzählen', countNote: 'Hilft uns zu sehen, wie viele spielen und wiederkommen. Gezählt wird nur, wie oft ein Rätsel aufgerufen, gestartet, gelöst oder geteilt wird, dazu grob die Lösungszeit und an wie vielen Tagen du schon gespielt hast. Keine Kennung, keine Cookies, nichts über dich. Aus, solange du nicht zustimmst. Deine Serie und Statistik funktionieren in jedem Fall.', countGpc: 'Dein Browser bittet Websites, nichts zu erfassen (Global Privacy Control oder „Do Not Track“). Deshalb zählen wir bei dir nicht mit.',
@@ -825,7 +859,7 @@ const STR = {
       st: { solved: 'solved', revealed: 'revealed', playing: 'started', open: 'open' }, repeat: r => `Repeat of #${r}` },
     legal: { imprint: 'Legal notice', privacy: 'Privacy', hash: '#en' },
     book: 'Puzzle books (German)',
-    settings: { title: 'Settings', theme: 'Theme', system: 'System', light: 'Light', dark: 'Dark', themeNote: 'System: light or dark, matching the setting on your phone or computer.', language: 'Language',
+    settings: { title: 'Settings', on: 'On', off: 'Off', theme: 'Theme', system: 'System', light: 'Light', dark: 'Dark', themeNote: 'System: light or dark, matching the setting on your phone or computer.', language: 'Language',
       haptics: 'Vibration', hapticsNote: 'Your phone vibrates briefly with every key press. On Android also for right and wrong words.',
       keys: 'Numbers on the keyboard', keysNote: 'In Easy, Hard and Mirror. Crack a puzzle entirely without them and you get a ⭐ when you share.',
       count: 'Count anonymously', countNote: 'Helps us see how many people play and come back. We only count how often a puzzle is opened, started, solved or shared, plus roughly the solving time and on how many days you have played. No ID, no cookies, nothing about you. Off unless you agree. Your streak and stats work either way.', countGpc: 'Your browser asks websites not to collect data (Global Privacy Control or “Do Not Track”), so we do not count you.',
@@ -942,7 +976,7 @@ const STR = {
       st: { solved: 'résolu', revealed: 'dévoilé', playing: 'commencé', open: 'à faire' }, repeat: r => `Reprise du #${r}` },
     legal: { imprint: 'Mentions légales', privacy: 'Confidentialité', hash: '#fr' },
     book: 'Livres d’énigmes (en allemand)',
-    settings: { title: 'Réglages', theme: 'Apparence', system: 'Système', light: 'Clair', dark: 'Sombre', themeNote: 'Système : clair ou sombre, selon le réglage de ton téléphone ou de ton ordinateur.', language: 'Langue',
+    settings: { title: 'Réglages', on: 'Oui', off: 'Non', theme: 'Apparence', system: 'Système', light: 'Clair', dark: 'Sombre', themeNote: 'Système : clair ou sombre, selon le réglage de ton téléphone ou de ton ordinateur.', language: 'Langue',
       haptics: 'Vibration', hapticsNote: 'Le téléphone vibre brièvement à chaque touche. Sur Android aussi pour les mots justes et faux.',
       keys: 'Chiffres sur le clavier', keysNote: 'En Easy, Hard et Mirror. Une énigme résolue entièrement sans eux est partagée avec ⭐.',
       count: 'Comptage anonyme', countNote: 'Nous aide à savoir combien de personnes jouent et reviennent. Nous comptons seulement combien de fois une énigme est ouverte, commencée, résolue ou partagée, plus à peu près le temps de résolution et le nombre de jours où tu as joué. Aucun identifiant, aucun cookie, rien sur toi. Désactivé tant que tu n’as pas accepté. Ta série et tes statistiques fonctionnent dans tous les cas.', countGpc: 'Ton navigateur demande aux sites de ne rien collecter (Global Privacy Control ou « Do Not Track »). Nous ne te comptons donc pas.',
@@ -1060,7 +1094,7 @@ const STR = {
       st: { solved: 'risolto', revealed: 'svelato', playing: 'iniziato', open: 'da fare' }, repeat: r => `Ripetizione del #${r}` },
     legal: { imprint: 'Note legali', privacy: 'Privacy', hash: '#it' },
     book: 'Libri di enigmi (in tedesco)',
-    settings: { title: 'Impostazioni', theme: 'Tema', system: 'Sistema', light: 'Chiaro', dark: 'Scuro', themeNote: 'Sistema: chiaro o scuro, come impostato sul tuo telefono o computer.', language: 'Lingua',
+    settings: { title: 'Impostazioni', on: 'Sì', off: 'No', theme: 'Tema', system: 'Sistema', light: 'Chiaro', dark: 'Scuro', themeNote: 'Sistema: chiaro o scuro, come impostato sul tuo telefono o computer.', language: 'Lingua',
       haptics: 'Vibrazione', hapticsNote: 'Il telefono vibra brevemente a ogni tasto. Su Android anche per parole giuste e sbagliate.',
       keys: 'Numeri sulla tastiera', keysNote: 'In Easy, Hard e Mirror. Un enigma risolto del tutto senza di essi viene condiviso con ⭐.',
       count: 'Conteggio anonimo', countNote: 'Ci aiuta a capire quante persone giocano e tornano. Contiamo solo quante volte un enigma viene aperto, iniziato, risolto o condiviso, più all’incirca il tempo di soluzione e in quanti giorni hai giocato. Nessun identificativo, nessun cookie, niente su di te. Disattivato finché non acconsenti. La tua serie e le statistiche funzionano comunque.', countGpc: 'Il tuo browser chiede ai siti di non raccogliere dati (Global Privacy Control o «Do Not Track»), quindi non ti contiamo.',
@@ -1828,8 +1862,9 @@ function renderResult() {
   const topic = TOPICS[p.fact.topic], src = safeSources(p.fact);
   const streak = !archive && solved ? computeStats().streak : 0;
   box.innerHTML =
+    (solved ? `<span class="res-check">${ICON.check}</span>` : '') +
     `<div class="res-label">${esc(solved ? t.resSolved : t.resRevealed)} · #${day.number} ${esc(modeName(current))}</div>` +
-    (solved ? `<div class="res-score"><span class="res-time">${ICON.check}${fmtExact(s.elapsed)}</span><span class="res-help">${esc(help ? t.withHelp(help) : t.noHelp)}</span>${starOf(current) ? `<span class="res-help res-star">${esc(t.noKey)}</span>` : ''}</div>` : '') +
+    (solved ? `<div class="res-score"><span class="res-time">${fmtExact(s.elapsed)}</span><span class="res-help">${esc(help ? t.withHelp(help) : t.noHelp)}</span>${starOf(current) ? `<span class="res-help res-star">${esc(t.noKey)}</span>` : ''}</div>` : '') +
     // Zahlen unterwegs ausgeblendet und deshalb ohne ⭐: einmal sagen, warum
     (solved && freeKey(current) && s.keySeen === true && !easyKeyOn() ? `<p class="small starnote">${esc(t.starMissed)}</p>` : '') +
     `<div class="res-squares"><span class="sq" aria-hidden="true">${squaresOf(current)}</span><span class="res-sum">${esc(t.summary(c.g, c.y, c.r))}</span></div>` +
@@ -2298,8 +2333,8 @@ function renderStats() {
       return `<div class="wd${k === today ? ' today' : ''}"><span class="q" aria-hidden="true">${w.map(x => `<i class="${x}"></i>`).join('')}</span><span aria-hidden="true">${esc(dateLabel(k, 'wd'))}</span><span class="sr">${esc(t.weekSr(dateLabel(k, 'long'), n))}</span></div>`;
     }).join('') + '</div></div>' : '') +
     `<div><h3>${esc(t.byMode)}</h3>` + (st.total ? '<div class="table">' +
-      `<span class="h"></span><span class="h r">${esc(t.solved)}</span><span class="h r">${esc(t.clean)}</span><span class="h r">${esc(t.bestTime)}</span>` +
-      MODES.map(m => { const p = st.per[m.id]; return `<span>${m.name}</span><span class="r">${p.solved}</span><span class="r">${p.clean}</span><span class="r">${p.best == null ? '–' : fmtExact(p.best)}</span>`; }).join('') +
+      `<span class="h"></span><span class="h">${esc(t.solved)}</span><span class="h">${esc(t.clean)}</span><span class="h">${esc(t.bestTime)}</span>` +
+      MODES.map(m => { const p = st.per[m.id]; return `<span>${m.name}</span><span>${p.solved}</span><span>${p.clean}</span><span>${p.best == null ? '–' : fmtExact(p.best)}</span>`; }).join('') +
       `</div><p class="small" style="margin-top:8px">${esc(t.note)}</p>` : `<p class="small">${esc(t.empty)}</p>`) + '</div>' +
     `<p class="small">${esc(t.streakNote)} <span class="countdown" data-countdown></span>.</p>` +
     `<button class="btn primary" type="button" data-act="share">${ICON.share}${esc(T().share)}</button>`;
@@ -2414,9 +2449,9 @@ function legalLinks() {
   const l = T().legal, pg = PAGES[lang] || PAGES.de;
   const out = (url, text) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
   const own = (url, text, hl) => `<a href="${url}"${hl ? ` hreflang="${hl}"` : ''}>${esc(text)}</a>`;
-  return `<p class="small follow">${out(LINKS.instagram, 'Instagram')} · ${out(LINKS.tiktok, 'TikTok')}<br>` +
-    `${own(PAGES.books, T().book, lang === 'de' ? '' : 'de')} · ${own(pg.facts[0], pg.facts[1])} · ${own(pg.tool[0], pg.tool[1])}</p>` +
-    `<p class="small legal"><a href="impressum.html${l.hash}">${esc(l.imprint)}</a> · <a href="datenschutz.html${l.hash}">${esc(l.privacy)}</a></p>`;
+  return `<div class="small links"><div class="follow">${out(LINKS.instagram, 'Instagram')}${out(LINKS.tiktok, 'TikTok')}` +
+    `${own(PAGES.books, T().book, lang === 'de' ? '' : 'de')}${own(pg.facts[0], pg.facts[1])}${own(pg.tool[0], pg.tool[1])}</div>` +
+    `<div class="legal">${own('impressum.html' + l.hash, l.imprint)}${own('datenschutz.html' + l.hash, l.privacy)}</div></div>`;
 }
 function renderHelp() {
   const h = T().help, secs = h.sections;
@@ -2430,23 +2465,29 @@ function renderHelp() {
     '</div>';
 }
 
+// Schalter als „An | Aus“, gebaut wie Sprache und Design (die Kennung id gehört zu „An“)
+function onOff(id, title, note, on, locked) {
+  const t = T().settings, opt = (v, l) => `<label><input type="radio" name="${id}" id="${id}${v ? '' : 'Off'}" value="${v}"${!!v === on ? ' checked' : ''}${locked ? ' disabled' : ''}><span>${esc(l)}</span></label>`;
+  return `<div class="set"><h3 id="${id}Label">${esc(title)}</h3><div class="seg two" role="radiogroup" aria-labelledby="${id}Label" aria-describedby="${id}Note">${opt(1, t.on)}${opt(0, t.off)}</div><p class="small" id="${id}Note">${esc(note)}</p></div>`;
+}
 function renderSettings() {
   const t = T().settings;
   $('#settingsBody').innerHTML = dlgHead('settingsTitle', t.title) +
-    `<div><h3>${esc(t.language)}</h3>${langSeg('settingsLang')}</div>` +
-    `<div><h3 id="themeLabel">${esc(t.theme)}</h3><div class="seg" role="radiogroup" aria-labelledby="themeLabel">` +
-      [['system', t.system], ['light', t.light], ['dark', t.dark]].map(([v, l]) => `<label><input type="radio" name="theme" id="theme-${v}" value="${v}"${(store.theme || 'system') === v ? ' checked' : ''}><span>${esc(l)}</span></label>`).join('') +
-    `</div><p class="small" style="margin-top:6px">${esc(t.themeNote)}</p></div>` +
-    `<div class="row"><label for="hapticsToggle"><strong>${esc(t.haptics)}</strong><br><span class="small">${esc(t.hapticsNote)}</span></label><input type="checkbox" switch id="hapticsToggle"${store.haptics ? ' checked' : ''}></div>` +
-    `<div class="row"><label for="keysToggle"><strong>${esc(t.keys)}</strong><br><span class="small">${esc(t.keysNote)}</span></label><input type="checkbox" switch id="keysToggle"${easyKeyOn() ? ' checked' : ''}></div>` +
-    `<div class="row"><label for="countToggle"><strong>${esc(t.count)}</strong><br><span class="small">${esc(gpcOn() ? t.countGpc : t.countNote)}</span></label><input type="checkbox" switch id="countToggle"${store.count === true && !gpcOn() ? ' checked' : ''}${gpcOn() ? ' disabled' : ''}></div>` +
-    `<div class="set-move"><h3>${esc(t.move)}</h3><p class="small">${esc(t.moveNote)}</p>` +
-      `<div class="actions-row"><button class="btn" type="button" data-act="moveLink" id="moveLinkBtn">${ICON.share}${esc(t.moveBtn)}</button></div>` +
+    `<div class="set"><h3>${esc(t.language)}</h3>${langSeg('settingsLang')}</div>` +
+    `<div class="set"><h3 id="themeLabel">${esc(t.theme)}</h3><div class="seg" role="radiogroup" aria-labelledby="themeLabel">` +
+      [['light', t.light], ['system', t.system], ['dark', t.dark]].map(([v, l]) => `<label><input type="radio" name="theme" id="theme-${v}" value="${v}"${(store.theme || 'system') === v ? ' checked' : ''}><span>${esc(l)}</span></label>`).join('') +
+    `</div><p class="small">${esc(t.themeNote)}</p></div>` +
+    onOff('hapticsToggle', t.haptics, t.hapticsNote, !!store.haptics) +
+    onOff('keysToggle', t.keys, t.keysNote, easyKeyOn()) +
+    onOff('countToggle', t.count, gpcOn() ? t.countGpc : t.countNote, store.count === true && !gpcOn(), gpcOn()) +
+    `<div class="set set-move"><h3>${esc(t.move)}</h3><p class="small">${esc(t.moveNote)}</p>` +
+      `<button class="btn" type="button" data-act="moveLink" id="moveLinkBtn">${ICON.share}${esc(t.moveBtn)}</button>` +
       `<label class="small" for="movePaste">${esc(t.movePaste)}</label>` +
-      `<div class="paste"><input id="movePaste" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://ciphro.eu/#mit=…"><button class="btn" type="button" data-act="moveTake">${esc(t.moveTake)}</button></div>` +
+      '<input id="movePaste" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://ciphro.eu/#mit=…">' +
+      `<button class="btn" type="button" data-act="moveTake">${esc(t.moveTake)}</button>` +
       '<p class="small" id="moveMsg" role="status" aria-live="polite"></p></div>' +
-    `<div class="set-app"><h3>${esc(t.app)}</h3><p class="small">${esc(isStandalone() ? t.appDone : t.appNote)}</p>` +
-      (isStandalone() ? '' : installEvt ? `<div class="actions-row"><button class="btn" type="button" data-act="install" id="installBtn">${esc(t.appBtn)}</button></div>` : `<p class="small">${esc(isIos() ? t.appIos : t.appOther)}</p>`) +
+    `<div class="set set-app"><h3>${esc(t.app)}</h3><p class="small">${esc(isStandalone() ? t.appDone : t.appNote)}</p>` +
+      (isStandalone() ? '' : installEvt ? `<button class="btn" type="button" data-act="install" id="installBtn">${esc(t.appBtn)}</button>` : `<p class="small">${esc(isIos() ? t.appIos : t.appOther)}</p>`) +
     '</div>' +
     `<p class="small">${esc(t.privacy)}</p>` +
     '<div class="actions-row">' +
@@ -2471,7 +2512,7 @@ function renderIntro() {
     `<div class="demo2${demo.won ? ' won' : ''}" role="group" aria-label="${esc(t.aria(codes.join(', ')))}">${demo.won ? '<span class="hl" aria-hidden="true"></span>' : ''}${cells}</div>` +
     (demo.won
       ? `<div class="win" role="status"><strong>${esc(t.won)}</strong><p>${esc(t.wonMore)}</p></div>` +
-        `<div class="actions-row"><button class="btn primary big" type="button" data-close id="introGo">${esc(archive && day ? t.goTo(day.number) : t.go)}</button><button class="btn link" type="button" data-act="introRules">${esc(t.rules)}</button></div>`
+        `<div class="actions-col"><button class="btn primary big" type="button" data-close id="introGo">${esc(archive && day ? t.goTo(day.number) : t.go)}</button><button class="btn link" type="button" data-act="introRules">${esc(t.rules)}</button></div>`
       : `<div class="demo-keys">${t.keys.map(k => `<button class="dk" type="button" data-demo="${k}" aria-label="${k}, ${letterCode(k, 'easy', 0)}"><b>${k}</b><i aria-hidden="true">${letterCode(k, 'easy', 0)}</i></button>`).join('')}` +
         `<button class="dk" type="button" data-demo="back" aria-label="${esc(T().backspace)}">${ICON.back}</button></div>` +
         `<p class="small demo-msg" id="demoMsg" aria-live="polite">${esc(demo.msg || '')}</p>` +
@@ -2606,9 +2647,9 @@ document.addEventListener('change', e => {
     const again = dlg && $(`input[name="${el.name}"][value="${el.dataset.lang}"]`, dlg);
     if (again) again.focus();
   } else if (el.name === 'theme') { store.theme = el.value; save(); applyTheme(); }
-  else if (el.id === 'hapticsToggle') { store.haptics = el.checked; save(); applyHaptics(); if (store.haptics) buzz('ok'); }
-  else if (el.id === 'keysToggle') { store.easyKey = el.checked; save(); if (day && ms(current).status === 'playing') { renderTools(); renderKeyboard(); } }
-  else if (el.id === 'countToggle') { store.count = el.checked; if (el.checked) store.countV = COUNT_V; else delete store.countV; save(); }
+  else if (el.name === 'hapticsToggle') { store.haptics = el.value === '1'; save(); applyHaptics(); if (store.haptics) buzz('ok'); }
+  else if (el.name === 'keysToggle') { store.easyKey = el.value === '1'; save(); if (day && ms(current).status === 'playing') { renderTools(); renderKeyboard(); } }
+  else if (el.name === 'countToggle') { store.count = el.value === '1'; if (store.count) store.countV = COUNT_V; else delete store.countV; save(); }
 });
 
 // Mit der Maus einen Knopf angeklickt und danach auf der Tastatur getippt: Der Browser zeichnet dann seinen Fokusrahmen um den
@@ -2752,6 +2793,14 @@ setInterval(tick, 500);
 
 /* ============================================================ Start */
 applyTheme(); applyHaptics();
+// Breite des schmalen Rollbalkens messen (Windows etwa 11 Pixel, Handy 0): Die Spielfläche lässt links und rechts gleich viel Platz
+(function () {
+  const d = document.createElement('div');
+  d.style.cssText = 'position:absolute;visibility:hidden;width:60px;height:60px;overflow:scroll;scrollbar-width:thin';
+  document.body.appendChild(d);
+  document.documentElement.style.setProperty('--sb', (d.offsetWidth - d.clientWidth) + 'px');
+  d.remove();
+})();
 renderStatic(); buildKeyboard();
 (function boot() {
   const today = realToday(), tIdx = dayIndex(today);
